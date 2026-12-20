@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STI Baliuag Library - Login</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+
+            /* ===== BACKGROUND IMAGE SETTINGS ===== */
+            /* Change 'library-bg.jpg' below to your own image filename */
+            background-color: #1a5b92; /* fallback color if image fails to load */
+            background-image:
+                linear-gradient(rgba(10, 30, 50, 0.55), rgba(10, 30, 50, 0.55)),
+                url('studentbg.jpg');
+            background-size: cover;          /* fills the whole screen */
+            background-position: center;     /* keeps the center of the photo visible */
+            background-repeat: no-repeat;    /* no tiling */
+            background-attachment: fixed;    /* stays still when scrolling */
+            /* ===================================== */
+
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-card {
+            background-color: #ffffff;
+            width: 360px;
+            border-radius: 6px;
+            border-top: 4px solid #1a5b92;
+            box-shadow: 0px 8px 30px rgba(0,0,0,0.35);
+            overflow: hidden;
+            margin: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 25px 15px 25px;
+        }
+
+        .logo-box {
+            width: 45px;
+            height: 45px;
+            background-color: #e3effd;
+            border-radius: 10px;
+            margin: 0 auto 12px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .title {
+            color: #1a5b92;
+            margin: 0;
+            font-size: 20px;
+            font-family: Georgia, serif;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 12px;
+            margin-top: 5px;
+            margin-bottom: 0;
+        }
+
+        .form-body {
+            padding: 0 25px 25px 25px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        label {
+            font-size: 11px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .forgot-link {
+            font-size: 11px;
+            color: #1a5b92;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .input-box {
+            display: flex;
+            align-items: center;
+            background-color: #f8f9fa;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 8px 10px;
+        }
+
+        .input-box .icon {
+            font-size: 14px;
+            margin-right: 8px;
+            opacity: 0.7;
+        }
+
+        .input-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-size: 13px;
+        }
+
+        .eye-icon {
+            cursor: pointer;
+            opacity: 0.6;
+        }
+
+        /* Email field with fixed domain suffix */
+        .email-input-box {
+            display: flex;
+            align-items: center;
+            background-color: #f8f9fa;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 8px 10px;
+        }
+
+        .email-input-box .icon {
+            font-size: 14px;
+            margin-right: 8px;
+            opacity: 0.7;
+            flex-shrink: 0;
+        }
+
+        .email-input-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 13px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .email-domain-suffix {
+            font-size: 13px;
+            color: #999;
+            white-space: nowrap;
+            user-select: none;
+            padding-left: 2px;
+        }
+
+        .btn-submit {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            width: 100%;
+            background-color: #1a5b92;
+            color: white;
+            border: none;
+            padding: 11px 0;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: #144773;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 12px 0;
+            color: #888;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .divider span {
+            padding: 0 8px;
+        }
+
+        .btn-signup {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            width: 100%;
+            background-color: #ffffff;
+            color: #1a5b92;
+            border: 1px solid #1a5b92;
+            padding: 11px 0;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-signup:hover {
+            background-color: #f0f4f8;
+        }
+
+        .card-footer {
+            background-color: #f1f3f5;
+            text-align: center;
+            padding: 10px;
+            font-size: 10px;
+            color: #777;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+
+        <div class="header">
+            <div class="logo-box">🎓</div>
+            <h2 class="title">STI Baliuag Library</h2>
+            <p class="subtitle">Secure access to the resource portal</p>
+        </div>
+
+        <form class="form-body" id="loginForm">
+            
+            <div class="form-group">
+                <div class="label-row">
+                    <label>Student Email Address</label>
+                </div>
+                <div class="email-input-box">
+                    <span class="icon">📧</span>
+                    <input type="text" id="emailInput" placeholder="juan.delacruz" required>
+                    <span class="email-domain-suffix">@baliuag.sti.edu.ph</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="label-row">
+                    <label>Password</label>
+                    <a href="#" class="forgot-link" id="forgotPasswordLink">Forgot Password?</a>
+                </div>
+                <div class="input-box">
+                    <span class="icon">🔒</span>
+                    <input type="password" id="passwordInput" placeholder="••••••••" required>
+                    <span class="eye-icon">👁️</span>
+                </div>
+            </div>
+
+            <a href="LIBRARYSYSTEM.html" class="btn-submit" id="subb">Sign In</a>
+
+            <div class="divider"><span>OR</span></div>
+
+            <a href="SIGN-UP.html" class="btn-signup" id="adminLoginBtn">Admin Login</a>
+
+        </form>
+
+        <div class="card-footer">
+            Authorized personnel and students only. System activity is logged.
+        </div>
+
+    </div>
+
+    <script>
+        document.getElementById('forgotPasswordLink').addEventListener('click', (e) => {
+            e.preventDefault();
+            alert('Please contact the school administrator to reset your password.');
+        });
+    </script>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

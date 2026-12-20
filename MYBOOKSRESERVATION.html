@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STI Baliuag Main Library - My Books & Reservations</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        header {
+            background-color: #ffffff;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 18px;
+            color: #005696;
+        }
+
+        nav a {
+            margin: 0 15px;
+            text-decoration: none;
+            color: #666;
+            padding-bottom: 5px;
+        }
+
+        nav a.active {
+            color: #000;
+            font-weight: bold;
+            border-bottom: 2px solid #0056b3;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-menu img {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .profile-dropdown-container,
+        .notif-dropdown-container {
+            position: relative;
+        }
+
+        .profile-trigger,
+        .notif-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 20px;
+            transition: background-color 0.2s ease;
+            user-select: none;
+        }
+
+        .profile-trigger:hover,
+        .notif-trigger:hover {
+            background-color: #f0f2f5;
+        }
+
+        .profile-dropdown,
+        .notif-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+        }
+
+        .profile-dropdown {
+            width: 200px;
+            padding: 6px 0;
+        }
+
+        .notif-dropdown {
+            width: 280px;
+            padding: 12px 16px;
+        }
+
+        .profile-dropdown.active,
+        .notif-dropdown.active {
+            display: block;
+        }
+
+        .notif-header {
+            font-size: 14px;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .notif-item { margin-bottom: 10px; }
+        .notif-item:last-child { margin-bottom: 0; }
+
+        .notif-date {
+            font-size: 11px;
+            font-weight: bold;
+            color: #005696;
+            margin: 0 0 3px 0;
+        }
+
+        .notif-text {
+            font-size: 12px;
+            color: #444;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            color: #333333;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background-color 0.2s ease;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f4f6f9;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background-color: #e0e0e0;
+            margin: 6px 0;
+        }
+
+        .dropdown-item.logout {
+            color: #d9534f;
+        }
+
+        .dashboard-container {
+            padding: 30px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dashboard-header { margin-bottom: 25px; }
+
+        .dashboard-header h1 {
+            margin: 0 0 5px 0;
+            font-size: 26px;
+            color: #003366;
+        }
+
+        .dashboard-header p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.8fr 1.2fr;
+            gap: 25px;
+        }
+
+        .section-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #003366;
+        }
+
+        .item-count-badge {
+            background-color: #e2e8f0;
+            color: #475569;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        .tab-switcher {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            background-color: #f0f2f5;
+            color: #555;
+            border: 1px solid #e0e0e0;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .tab-btn:hover { background-color: #e4e8ec; }
+
+        .tab-btn.active {
+            background-color: #003366;
+            color: #ffffff;
+            border-color: #003366;
+        }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .borrowing-list,
+        .returning-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .borrow-card,
+        .return-card {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .borrow-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .borrow-cover {
+            width: 75px;
+            height: 95px;
+            background-color: #f0f4f8;
+            border-radius: 4px;
+            object-fit: cover;
+            border: 1px solid #e0e0e0;
+        }
+
+        .borrow-details h3 {
+            margin: 0 0 4px 0;
+            font-size: 15px;
+            color: #1a202c;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .borrow-details .author {
+            margin: 0 0 10px 0;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .due-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .due-red { background-color: #fee2e2; color: #991b1b; }
+        .due-blue { background-color: #e0f2fe; color: #0369a1; }
+        .status-pending { background-color: #fef9c3; color: #854d0e; }
+
+        .btn-renew {
+            background-color: #003366;
+            color: #ffffff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-renew:hover { background-color: #002244; }
+
+        .action-col {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: stretch;
+        }
+
+        .btn-return-small {
+            background-color: #ffffff;
+            color: #003366;
+            border: 1px solid #003366;
+            padding: 8px 18px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-return-small:hover { background-color: #f0f4f8; }
+
+        .btn-cancel-return {
+            background-color: #ffffff;
+            color: #991b1b;
+            border: 1px solid #f5b5b5;
+            padding: 8px 18px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-cancel-return:hover { background-color: #fef2f2; }
+
+        .btn-confirm-pickup {
+            background-color: #003366;
+            color: #ffffff;
+            border: none;
+            padding: 8px 0;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 11px;
+            cursor: pointer;
+            margin-top: 8px;
+            width: 100%;
+        }
+
+        .btn-confirm-pickup:hover { background-color: #002244; }
+
+        .view-details-link {
+            font-size: 11px;
+            font-weight: bold;
+            color: #0056b3;
+            text-decoration: none;
+            border: 1px solid #cfe0f5;
+            background-color: #eef4fc;
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+            transition: background-color 0.2s ease;
+        }
+
+        .view-details-link:hover {
+            background-color: #dbe9fb;
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+            font-size: 13px;
+            background: #ffffff;
+            border: 1px dashed #d0d7de;
+            border-radius: 8px;
+        }
+
+        .reservation-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .reservation-card {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .reservation-card.is-ready {
+            border: 1px solid #fdba74;
+            background-color: #fffaf3;
+        }
+
+        .card-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 4px;
+            gap: 10px;
+        }
+
+        .reservation-card h3 {
+            margin: 0;
+            font-size: 14px;
+            color: #1a202c;
+            line-height: 1.3;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .bookmark-icon { color: #a0aec0; font-size: 14px; }
+
+        .reservation-card .author {
+            margin: 0 0 15px 0;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: #718096;
+            margin-bottom: 8px;
+        }
+
+        .status-badge {
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 10px;
+        }
+
+        .status-ready { background-color: #fef08a; color: #854d0e; }
+        .status-queue { background-color: #e2e8f0; color: #475569; }
+
+        .info-value { color: #2d3748; font-weight: bold; }
+
+        .btn-cancel {
+            width: 100%;
+            background-color: #ffffff;
+            color: #4a5568;
+            border: 1px solid #cbd5e0;
+            padding: 8px 0;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 11px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-cancel:hover { background-color: #f7fafc; }
+
+        footer {
+            background-color: #e5e7eb;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #555;
+            margin-top: 240px;
+        }
+
+        footer a {
+            color: #555;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .borrow-card, .return-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            .action-col { width: 100%; flex-direction: row; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">STI Baliuag Main Library</div>
+        <nav>
+            <a href="LIBRARYSYSTEM.html">Home</a>
+            <a href="Catalog.html">Catalog</a>
+            <a href="MYBOOKSRESERVATION.html" class="active">My Books & Reservations</a>
+        </nav>
+        <div class="user-menu">
+            <div class="notif-dropdown-container">
+                <div class="notif-trigger" id="notifTrigger" title="Announcements">
+                    <span>🔔</span>
+                </div>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">📢 Library Announcements</div>
+                    <div class="notif-item">
+                        <p class="notif-date">Oct 26, 2026</p>
+                        <p class="notif-text">Library hours extended during midterm week. Open until 10:00 PM.</p>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <div class="notif-item">
+                        <p class="notif-date">Oct 20, 2026</p>
+                        <p class="notif-text">New batch of technical and business books added to the catalog.</p>
+                    </div>
+                </div>
+            </div>
+
+        
+
+            <div class="profile-dropdown-container">
+                <div class="profile-trigger" id="profileTrigger">
+                    <img id="headerAvatarImg" src="" alt="Profile" style="display:none;">
+                    <span id="headerAvatarFallback">👤</span>
+                    <span>Profile</span>
+                </div>
+                <div class="profile-dropdown" id="profileDropdown">
+                    <a href="STUDENTPROFILE.html" class="dropdown-item">⚙️ Profile Settings</a>
+                    <div class="dropdown-divider"></div>
+                    <a href="SIGN-IN.html" class="dropdown-item logout">🚪 Log out</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+
+        <div class="dashboard-header">
+            <h1>My Dashboard</h1>
+            <p>Manage your current borrowings, pending returns, and upcoming reservations.</p>
+        </div>
+
+        <div class="dashboard-grid">
+
+            <!-- Left Column: Borrowings / Returning Tabs -->
+            <div class="borrowing-section">
+
+                <div class="tab-switcher">
+                    <button class="tab-btn active" data-tab="borrowingsTab">📖 Current Borrowings</button>
+                    <button class="tab-btn" data-tab="returningTab">🔄 Returning (Pending)</button>
+                </div>
+
+                <!-- ===== TAB 1: Current Borrowings ===== -->
+                <div class="tab-panel active" id="borrowingsTab">
+                    <div class="section-header-row">
+                        <div class="section-title"><span>📖</span> Current Borrowings</div>
+                        <span class="item-count-badge" id="borrowCountBadge">0 Items</span>
+                    </div>
+                    <div class="borrowing-list" id="borrowingsList"></div>
+                </div>
+
+                <!-- ===== TAB 2: Returning (Pending) ===== -->
+                <div class="tab-panel" id="returningTab">
+                    <div class="section-header-row">
+                        <div class="section-title"><span>🔄</span> Returning (Pending)</div>
+                        <span class="item-count-badge" id="returnCountBadge">0 Items</span>
+                    </div>
+                    <div class="returning-list" id="returningList"></div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Reservations -->
+            <div class="reservation-section">
+                <div class="section-header-row">
+                    <div class="section-title"><span>🗓️</span> Reservations</div>
+                    <span class="item-count-badge" id="reservationCountBadge">0 Items</span>
+                </div>
+                <div class="reservation-list" id="reservationsList"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <footer>
+        <div>© 2026 STI Baliuag Main Library. All rights reserved.</div>
+        <div></div>
+    </footer>
+
+    <script src="library-data.js"></script>
+    <script>
+        /* ---------- Header Dropdowns ---------- */
+        const profileTrigger = document.getElementById('profileTrigger');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const notifTrigger = document.getElementById('notifTrigger');
+        const notifDropdown = document.getElementById('notifDropdown');
+
+        profileTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            profileDropdown.classList.toggle('active');
+            notifDropdown.classList.remove('active');
+        });
+
+        notifTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            notifDropdown.classList.toggle('active');
+            profileDropdown.classList.remove('active');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!profileDropdown.contains(e.target) && !profileTrigger.contains(e.target)) {
+                profileDropdown.classList.remove('active');
+            }
+            if (!notifDropdown.contains(e.target) && !notifTrigger.contains(e.target)) {
+                notifDropdown.classList.remove('active');
+            }
+        });
+
+        /* ---------- Load Saved Profile Picture (synced with Student Profile page) ---------- */
+        const PROFILE_PIC_KEY = 'stiProfilePicture';
+        const headerAvatarImg = document.getElementById('headerAvatarImg');
+        const headerAvatarFallback = document.getElementById('headerAvatarFallback');
+
+        (function loadHeaderAvatar() {
+            const saved = localStorage.getItem(PROFILE_PIC_KEY);
+            if (saved) {
+                headerAvatarImg.src = saved;
+                headerAvatarImg.style.display = 'inline-block';
+                headerAvatarFallback.style.display = 'none';
+            }
+        })();
+
+        /* ---------- Tab Switching ---------- */
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabButtons.forEach(b => b.classList.remove('active'));
+                tabPanels.forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        /* ---------- Render: Current Borrowings (same source as Home page) ---------- */
+        const borrowingsList = document.getElementById('borrowingsList');
+        const borrowCountBadge = document.getElementById('borrowCountBadge');
+
+        function renderBorrowings() {
+            const state = loadState();
+            borrowCountBadge.textContent = `${state.borrowings.length} Item${state.borrowings.length !== 1 ? 's' : ''}`;
+
+            if (state.borrowings.length === 0) {
+                borrowingsList.innerHTML = `<div class="empty-state">No current borrowings. Reserve a book from the <a href="Catalog.html">Catalog</a>!</div>`;
+                return;
+            }
+
+            borrowingsList.innerHTML = state.borrowings.map(entry => {
+                const book = getBookByISBN(entry.isbn);
+                if (!book) return '';
+
+                const overdue = isOverdueEntry(entry);
+                const badgeClass = overdue ? 'due-red' : 'due-blue';
+                const badgeText = overdue
+                    ? `📅 Overdue — Due: ${formatDate(entry.dueDate)}`
+                    : `📅 Due: ${formatDate(entry.dueDate)}`;
+
+                return `
+                    <div class="borrow-card">
+                        <div class="borrow-left">
+                            <img src="${book.image}" alt="${book.title}" class="borrow-cover">
+                            <div class="borrow-details">
+                                <h3>${book.title} <a href="BookDetails.html?isbn=${book.isbn}" class="view-details-link">View Details</a></h3>
+                                <p class="author">by ${book.author}</p>
+                                <span class="due-badge ${badgeClass}">${badgeText}</span>
+                            </div>
+                        </div>
+                        <div class="action-col">
+                            <button class="btn-renew" data-isbn="${book.isbn}" data-title="${book.title}">Renew</button>
+                            <button class="btn-return-small" data-isbn="${book.isbn}" data-title="${book.title}">Return</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        borrowingsList.addEventListener('click', (e) => {
+            const isbn = e.target.dataset.isbn;
+            const title = e.target.dataset.title;
+            if (!isbn) return;
+
+            if (e.target.classList.contains('btn-renew')) {
+                const input = prompt(`How many days would you like to renew "${title}" for? (Max: 7 days)`);
+                if (input === null) return;
+                const days = parseInt(input);
+                if (isNaN(days) || days < 1 || days > 7) {
+                    alert('Invalid input. Please enter a number between 1 and 7 days.');
+                    return;
+                }
+                renewBook(isbn, days);
+                alert(`Renewal submitted! "${title}" has been renewed for ${days} day${days > 1 ? 's' : ''}.`);
+                renderBorrowings();
+            }
+
+            if (e.target.classList.contains('btn-return-small')) {
+                requestReturn(isbn);
+                alert(`Return request placed for "${title}". Please hand over the physical copy at the front desk.\n\nThis item now appears under "Returning (Pending)".`);
+                renderBorrowings();
+                renderReturning();
+            }
+        });
+
+        /* ---------- Render: Returning (Pending) ---------- */
+        const returningList = document.getElementById('returningList');
+        const returnCountBadge = document.getElementById('returnCountBadge');
+
+        function renderReturning() {
+            const state = loadState();
+            returnCountBadge.textContent = `${state.pendingReturns.length} Item${state.pendingReturns.length !== 1 ? 's' : ''}`;
+
+            if (state.pendingReturns.length === 0) {
+                returningList.innerHTML = `<div class="empty-state">No pending returns.</div>`;
+                return;
+            }
+
+            returningList.innerHTML = state.pendingReturns.map(entry => {
+                const book = getBookByISBN(entry.isbn);
+                if (!book) return '';
+
+                return `
+                    <div class="return-card">
+                        <div class="borrow-left">
+                            <img src="${book.image}" alt="${book.title}" class="borrow-cover">
+                            <div class="borrow-details">
+                                <h3>${book.title} <a href="BookDetails.html?isbn=${book.isbn}" class="view-details-link">View Details</a></h3>
+                                <p class="author">by ${book.author}</p>
+                                <span class="due-badge status-pending">⏳ Awaiting Front Desk Confirmation</span>
+                            </div>
+                        </div>
+                        <div class="action-col">
+                            <button class="btn-cancel-return" data-isbn="${book.isbn}" data-title="${book.title}">Cancel Return</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        returningList.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('btn-cancel-return')) return;
+            const isbn = e.target.dataset.isbn;
+            const title = e.target.dataset.title;
+
+            const confirmed = confirm(`Cancel the return request for "${title}"? The book will move back to "Current Borrowings".`);
+            if (confirmed) {
+                cancelReturn(isbn);
+                alert(`Return request for "${title}" has been cancelled.`);
+                renderReturning();
+                renderBorrowings();
+            }
+        });
+
+        /* ---------- Render: Reservations ----------
+           Rule: The FIRST reservation in the list is ALWAYS "Ready for Pickup"
+           (guaranteed by normalizeReservations() in library-data.js) */
+        const reservationsList = document.getElementById('reservationsList');
+        const reservationCountBadge = document.getElementById('reservationCountBadge');
+
+        function renderReservations() {
+            const state = loadState();
+            reservationCountBadge.textContent = `${state.reservationsQueue.length} Item${state.reservationsQueue.length !== 1 ? 's' : ''}`;
+
+            if (state.reservationsQueue.length === 0) {
+                reservationsList.innerHTML = `<div class="empty-state">No active reservations. Join a waitlist from the <a href="Catalog.html">Catalog</a>!</div>`;
+                return;
+            }
+
+            reservationsList.innerHTML = state.reservationsQueue.map(entry => {
+                const book = getBookByISBN(entry.isbn);
+                if (!book) return '';
+
+                const isReady = entry.status === 'ready';
+                const cardClass = isReady ? 'reservation-card is-ready' : 'reservation-card';
+
+                const statusBadge = isReady
+                    ? `<span class="status-badge status-ready">🌟 Ready for Pickup</span>`
+                    : `<span class="status-badge status-queue">In Queue (#${entry.queuePosition})</span>`;
+
+                const pickupButton = isReady
+                    ? `<button class="btn-confirm-pickup" data-isbn="${book.isbn}" data-title="${book.title}">✅ Confirm Pickup</button>`
+                    : '';
+
+                return `
+                    <div class="${cardClass}">
+                        <div class="card-header-row">
+                            <h3>${book.title} <a href="BookDetails.html?isbn=${book.isbn}" class="view-details-link">View Details</a></h3>
+                            <span class="bookmark-icon">🔖</span>
+                        </div>
+                        <p class="author">${book.author}</p>
+
+                        <div class="info-row">
+                            <span>Status</span>
+                            ${statusBadge}
+                        </div>
+                        <div class="info-row">
+                            <span>Reserved On</span>
+                            <span class="info-value">${formatDate(entry.reservedOn)}</span>
+                        </div>
+
+                        ${pickupButton}
+                        <button class="btn-cancel" data-isbn="${book.isbn}" data-title="${book.title}">Cancel Reservation</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        reservationsList.addEventListener('click', (e) => {
+            const isbn = e.target.dataset.isbn;
+            const title = e.target.dataset.title;
+            if (!isbn) return;
+
+            if (e.target.classList.contains('btn-cancel')) {
+                const confirmed = confirm(`Are you sure you want to cancel your reservation for "${title}"?`);
+                if (confirmed) {
+                    cancelReservation(isbn);
+                    alert(`Reservation for "${title}" has been cancelled.`);
+                    renderReservations();
+                }
+            }
+
+            if (e.target.classList.contains('btn-confirm-pickup')) {
+                const input = prompt(`Thank you for picking "${title}" up! Please confirm how many days you have reserved this. (Max: 7 days)`);
+                if (input === null) return;
+                const days = parseInt(input);
+                if (isNaN(days) || days < 1 || days > 7) {
+                    alert('Invalid input. Please enter a number between 1 and 7 days.');
+                    return;
+                }
+                confirmPickup(isbn, days);
+                alert(`"${title}" has been added to your Current Borrowings for ${days} day${days > 1 ? 's' : ''}.`);
+                renderReservations();
+                renderBorrowings();
+            }
+        });
+
+        /* ---------- Init ---------- */
+        renderBorrowings();
+        renderReturning();
+        renderReservations();
+    </script>
+
+</body>
+</html>
