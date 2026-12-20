@@ -48,28 +48,17 @@ function applyRewrite(pathname) {
     return null;
 }
 
-/* ---- API dispatch (same file layout Vercel uses) ---- */
+/* ---- API dispatch: exact file if present, otherwise the same
+   single catch-all function Vercel uses (api/[...slug].js) ---- */
 function findApiHandler(relSegments) {
-    const tryFiles = [];
-
     if (relSegments.length > 0) {
-        tryFiles.push(path.join(ROOT, 'api', ...relSegments) + '.js');
-        tryFiles.push(path.join(ROOT, 'api', ...relSegments, 'index.js'));
-        if (relSegments.length > 1) {
-            const dir = path.join(ROOT, 'api', ...relSegments.slice(0, -1));
-            tryFiles.push(dir); // marker: look for [param].js inside
-        } else {
-            tryFiles.push(path.join(ROOT, 'api')); // marker: look for [param].js at api root
-        }
+        const exact = path.join(ROOT, 'api', ...relSegments) + '.js';
+        if (fs.existsSync(exact)) return exact;
+        const index = path.join(ROOT, 'api', ...relSegments, 'index.js');
+        if (fs.existsSync(index)) return index;
     }
-
-    for (const candidate of tryFiles) {
-        if (candidate.endsWith('.js') && fs.existsSync(candidate)) return candidate;
-        if (fs.existsSync(candidate) && fs.statSync(candidate).isDirectory()) {
-            const dynamic = fs.readdirSync(candidate).find(f => /^\[.+\]\.js$/.test(f));
-            if (dynamic) return path.join(candidate, dynamic);
-        }
-    }
+    const catchAll = path.join(ROOT, 'api', '[...slug].js');
+    if (fs.existsSync(catchAll)) return catchAll;
     return null;
 }
 
@@ -84,7 +73,7 @@ function readBody(req) {
 
 async function handleApi(req, res, pathname, search) {
     const rel = pathname.replace(/^\/api\/?/, '');
-    const segments = rel.split('/').filter(Boolean).map(s => decodeURIComponent(s));
+    const segments = rel.split('/').filter(Boolean);
 
     const handlerFile = findApiHandler(segments);
     if (!handlerFile) {
@@ -94,13 +83,17 @@ async function handleApi(req, res, pathname, search) {
         return;
     }
 
-    // Attach query + parsed body the way Vercel does, including
-    // dynamic path params from [param].js route files.
+    // Attach query + parsed body the way Vercel does, including the
+    // catch-all `slug` path parameter from api/[...slug].js.
     req.query = Object.fromEntries(new URLSearchParams(search));
     const handlerName = path.basename(handlerFile);
-    const dynamicMatch = handlerName.match(/^\[(.+)\]\.js$/);
-    if (dynamicMatch && segments.length > 0) {
-        req.query[dynamicMatch[1]] = segments[segments.length - 1];
+    if (handlerName === '[...slug].js') {
+        req.query.slug = segments;
+    } else {
+        const dynamicMatch = handlerName.match(/^\[(.+)\]\.js$/);
+        if (dynamicMatch && segments.length > 0) {
+            req.query[dynamicMatch[1]] = segments[segments.length - 1];
+        }
     }
     if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
         const raw = await readBody(req);

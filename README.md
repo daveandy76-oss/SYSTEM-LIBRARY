@@ -80,17 +80,21 @@ intentionally not published in this repository.
 index.html              landing page (portal chooser)
 student/                📚 student site (own layout & navigation)
 admin/                  🛡️ admin panel (own layout & navigation)
-api/                    ⚙️ serverless functions
+api/[...slug].js        ⚙️ the single serverless function (all /api/* routes)
+server/                 API implementation
+  router.js             internal router: path segments → handler
   _lib/                 storage adapter (cloud KV ⇄ local JSON), seed, helpers
-  auth/                 login / logout / session
-  student/              dashboard, borrow, loans, reservations
-  admin/                stats, transactions, logs, users, issue
-  books/ announcements/ profile
+  auth/ books/ announcements/ student/ admin/ profile.js
 shared/api.js           browser client (fetch wrapper, guards, header UI)
 assets/                 book covers + backgrounds
 scripts/                local dev server + automated tests
 vercel.json             legacy URL redirects (old .html paths → new pages)
 ```
+
+> **Why one function?** Vercel's Hobby plan limits a deployment to 12 serverless
+> functions. The whole API is therefore served by one catch-all function
+> (`api/[...slug].js`) that dispatches internally — same URLs, same behaviour,
+> and plenty of headroom to add more endpoints later.
 
 ### Old links
 
