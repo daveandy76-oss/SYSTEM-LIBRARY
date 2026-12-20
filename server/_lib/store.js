@@ -11,6 +11,12 @@
 
    The whole library document lives under one key so reads and
    writes stay simple and consistent for a school-scale system.
+
+   Sessions are NOT stored here: they are stateless HMAC-signed
+   cookies (see "Sessions" below), because Vercel's filesystem is
+   read-only and serverless instances don't share memory — any
+   server-side session record would silently vanish, logging
+   users straight back out to the sign-in page.
    ========================================================= */
 const fs = require('fs');
 const path = require('path');
@@ -22,7 +28,6 @@ const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_
 const USE_KV = Boolean(REDIS_URL && REDIS_TOKEN);
 
 const KV_DB_KEY = 'sti-library:db:v1';
-const KV_SESSIONS_KEY = 'sti-library:sessions:v1';
 const FILE_PATH = path.join(process.cwd(), 'data', 'db.json');
 
 /* ---------------- KV (cloud) ---------------- */
@@ -85,8 +90,6 @@ async function fileWriteDoc(doc) {
 
 /* ---------------- Public API ---------------- */
 
-let seeded = false;
-
 async function loadDB() {
     if (USE_KV) {
         let db = await kvGet(KV_DB_KEY);
@@ -124,55 +127,66 @@ async function updateDB(mutator) {
     return result;
 }
 
-/* ---------------- Sessions ---------------- */
+/* ---------------- Sessions (stateless, signed cookie) ----------------
 
-async function loadSessions() {
-    if (USE_KV) {
-        return (await kvGet(KV_SESSIONS_KEY)) || {};
-    }
-    const doc = await fileReadDoc();
-    return (doc && doc.sessions) || {};
-}
+   The browser carries the session itself: base64url(payload) + '.'
+   + HMAC-SHA256(payload, secret). No server-side record exists, so
+   logins survive Vercel's read-only filesystem, cold starts and any
+   number of separate serverless instances — every instance verifies
+   the same signature.
 
-async function saveSessions(sessions) {
-    if (USE_KV) {
-        await kvSet(KV_SESSIONS_KEY, sessions);
-        return;
-    }
-    const doc = (await fileReadDoc()) || {};
-    doc.sessions = sessions;
-    if (!doc.db) doc.db = buildSeed();
-    await fileWriteDoc(doc);
+   The payload holds role/userId/name/email plus an expiry stamp, so
+   /api/auth/me answers straight from the cookie. Identity-sensitive
+   decisions (login validation, suspended-account checks) happen in
+   auth/login.js BEFORE a session is minted. */
+
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const SESSION_SECRET = process.env.SESSION_SECRET ||
+    process.env.LIBRARY_ADMIN_PASSWORD ||
+    'sti-library-demo-secret';
+
+function sessionSignature(body) {
+    return crypto.createHmac('sha256', SESSION_SECRET).update(body).digest();
 }
 
 async function createSession(session) {
-    const token = crypto.randomBytes(24).toString('hex');
-    const sessions = await loadSessions();
-    sessions[token] = Object.assign({ createdAt: new Date().toISOString() }, session);
-    await saveSessions(sessions);
-    return token;
+    const now = Date.now();
+    const payload = Object.assign({}, session, {
+        iat: now,
+        exp: now + SESSION_TTL_MS
+    });
+    const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
+    return body + '.' + sessionSignature(body).toString('base64url');
 }
 
 async function getSession(token) {
-    if (!token) return null;
-    const sessions = await loadSessions();
-    const session = sessions[token];
-    if (!session) return null;
-    // Expire after 30 days
-    const created = new Date(session.createdAt || 0).getTime();
-    if (Date.now() - created > 30 * 24 * 60 * 60 * 1000) {
-        delete sessions[token];
-        await saveSessions(sessions);
+    if (!token || typeof token !== 'string') return null;
+    const dot = token.lastIndexOf('.');
+    if (dot <= 0) return null;
+    const body = token.slice(0, dot);
+    const given = Buffer.from(token.slice(dot + 1), 'base64url');
+    const expected = sessionSignature(body);
+    if (given.length !== expected.length ||
+        !crypto.timingSafeEqual(given, expected)) {
+        return null; // tampered or forged cookie
+    }
+    let payload;
+    try {
+        payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+    } catch (e) {
         return null;
     }
-    return session;
+    if (!payload || typeof payload.exp !== 'number' || Date.now() >= payload.exp) {
+        return null; // expired
+    }
+    if (!payload.role || !payload.userId) return null;
+    return payload;
 }
 
-async function destroySession(token) {
-    if (!token) return;
-    const sessions = await loadSessions();
-    delete sessions[token];
-    await saveSessions(sessions);
+async function destroySession() {
+    /* Stateless tokens can't be revoked from the server; logout
+       clears the cookie (see clearSessionCookie in util.js), which
+       signs this browser out. */
 }
 
 /* ---------------- Domain helpers ---------------- */
