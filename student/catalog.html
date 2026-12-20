@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STI Baliuag Main Library - Catalog</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        header {
+            background-color: #ffffff;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 18px;
+            color: #005696;
+        }
+
+        nav a {
+            margin: 0 15px;
+            text-decoration: none;
+            color: #666;
+            padding-bottom: 5px;
+        }
+
+        nav a.active {
+            color: #000;
+            font-weight: bold;
+            border-bottom: 2px solid #0056b3;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-menu img {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .profile-dropdown-container,
+        .notif-dropdown-container {
+            position: relative;
+        }
+
+        .profile-trigger,
+        .notif-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 20px;
+            transition: background-color 0.2s ease;
+            user-select: none;
+        }
+
+        .profile-trigger:hover,
+        .notif-trigger:hover {
+            background-color: #f0f2f5;
+        }
+
+        .profile-dropdown,
+        .notif-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+        }
+
+        .profile-dropdown {
+            width: 200px;
+            padding: 6px 0;
+        }
+
+        .notif-dropdown {
+            width: 280px;
+            padding: 12px 16px;
+        }
+
+        .profile-dropdown.active,
+        .notif-dropdown.active {
+            display: block;
+        }
+
+        .notif-header {
+            font-size: 14px;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .notif-item { margin-bottom: 10px; }
+        .notif-item:last-child { margin-bottom: 0; }
+
+        .notif-date {
+            font-size: 11px;
+            font-weight: bold;
+            color: #005696;
+            margin: 0 0 3px 0;
+        }
+
+        .notif-text {
+            font-size: 12px;
+            color: #444;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            color: #333333;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background-color 0.2s ease;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f4f6f9;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background-color: #e0e0e0;
+            margin: 6px 0;
+        }
+
+        .dropdown-item.logout {
+            color: #d9534f;
+        }
+
+        footer {
+            background-color: #e5e7eb;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        footer a {
+            color: #555;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        .catalog-layout {
+            display: flex;
+            gap: 20px;
+        }
+
+        .sidebar {
+            width: 240px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .catalog-main {
+            flex: 1;
+        }
+
+        /* ---------- Main Search Bar ---------- */
+        .main-search-bar {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .main-search-bar input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .main-search-bar input:focus {
+            outline: none;
+            border-color: #0056b3;
+        }
+
+        .btn-search-clear {
+            background-color: #f0f2f5;
+            color: #003366;
+            border: 1px solid #d0d7de;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-search-clear:hover {
+            background-color: #e0e4ea;
+        }
+
+        .active-search-tag {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #555;
+            margin-top: 10px;
+            margin-left: 15px;
+        }
+
+        .active-search-tag.show {
+            display: flex;
+        }
+
+        .active-search-tag span.tag-label {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .active-search-tag a {
+            color: #c5221f;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .active-search-tag a:hover {
+            text-decoration: underline;
+        }
+
+        .filter-card {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 25px;
+            margin-left: 15px;
+            margin-top: 15px;
+        }
+
+        .filter-card h4 {
+            margin: 0 0 12px 0;
+            font-size: 15px;
+            color: #222;
+        }
+
+        .filter-group {
+            margin-bottom: 12px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .filter-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 13px;
+            box-sizing: border-box;
+        }
+
+        .checkbox-label, .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .year-inputs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .year-inputs input {
+            width: 50%;
+            padding: 6px;
+            border: 1px solid #d0d7de;
+            border-radius: 4px;
+            font-size: 12px;
+            box-sizing: border-box;
+        }
+
+        .btn-reset {
+            width: 100%;
+            padding: 8px;
+            margin-top: 8px;
+            background-color: #f0f2f5;
+            color: #003366;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-reset:hover {
+            background-color: #e0e4ea;
+        }
+
+        .catalog-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .catalog-title h2 {
+            margin-top: 20px;
+            font-size: 20px;
+            color: #004b87;
+        }
+
+        .catalog-title span {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .sort-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            margin-top: 15px;
+            margin-right: 25px;
+        }
+
+        .sort-select {
+            padding: 5px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #fff;
+        }
+
+        .books-wrapper {
+            background-color: #f0f4f8;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            color: #777;
+            font-size: 14px;
+        }
+
+        .book-card-item {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .image-container {
+            position: relative;
+            width: 100%;
+            height: 160px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .image-container img {
+            max-height: 100%;
+            max-width: 100%;
+            object-fit: contain;
+        }
+
+        .status-badge-overlay {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .badge-available { background-color: #e6f4ea; color: #137333; }
+        .badge-borrowed { background-color: #fde8e8; color: #c5221f; }
+        .badge-you { background-color: #e0f2fe; color: #0369a1; }
+        .badge-pending { background-color: #fef9c3; color: #854d0e; }
+        .badge-ready { background-color: #ffedd5; color: #9a3412; }
+        .badge-queue { background-color: #e2e8f0; color: #475569; }
+
+        .card-details h3 {
+            margin: 0 0 4px 0;
+            font-size: 14px;
+            color: #003366;
+        }
+
+        .card-details .author {
+            margin: 0 0 8px 0;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .card-details .meta-info {
+            font-size: 11px;
+            color: #777;
+            margin: 2px 0;
+        }
+
+        .card-actions {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .btn-reserve-now {
+            background-color: #003366;
+            color: white;
+            border: none;
+            padding: 7px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-reserve-disabled {
+            background-color: #e0e0e0;
+            color: #888888;
+            border: none;
+            padding: 7px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: not-allowed;
+            font-size: 12px;
+        }
+
+        .btn-view-details {
+            background-color: white;
+            color: #003366;
+            border: 1px solid #003366;
+            padding: 6px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            margin-top: 20px;
+        }
+
+        .page-btn {
+            padding: 6px 12px;
+            border: 1px solid #d0d7de;
+            background-color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .page-btn.active {
+            background-color: #003366;
+            color: white;
+            border-color: #003366;
+        }
+
+        .copies-counter {
+            font-size: 11px;
+            color: #005696;
+            font-weight: bold;
+            margin: 4px 0 0;
+        }
+        .loading-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px 10px;
+            color: #889;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">STI Baliuag Main Library</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="catalog.html" class="active">Catalog</a>
+            <a href="my-books.html">My Books & Reservations</a>
+        </nav>
+        <div class="user-menu">
+            <div class="notif-dropdown-container">
+                <div class="notif-trigger" id="notifTrigger" title="Announcements">
+                    <span>🔔</span>
+                </div>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">📢 Library Announcements</div>
+                    <div id="notifListContainer"></div>
+                </div>
+            </div>
+
+            <div class="profile-dropdown-container">
+                <div class="profile-trigger" id="profileTrigger">
+                    <img id="headerAvatarImg" src="" alt="Profile" style="display:none;">
+                    <span id="headerAvatarFallback">👤</span>
+                    <span>Profile</span>
+                </div>
+                <div class="profile-dropdown" id="profileDropdown">
+                    <a href="profile.html" class="dropdown-item">⚙️ Profile Settings</a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item logout" data-logout>🚪 Log out</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="catalog-layout">
+        <div class="sidebar">
+            <div class="filter-card">
+                <h4>Refine Search</h4>
+                <div class="filter-group">
+                    <label>Author</label>
+                    <input type="text" id="searchau" class="filter-input" placeholder="e.g. Knuth">
+                </div>
+                <div class="filter-group">
+                    <label>ISBN</label>
+                    <input type="text" id="searchisbn" class="filter-input" placeholder="e.g. 978-3-16-148410-0">
+                </div>
+                <button id="resetFiltersBtn" class="btn-reset">Reset Filters</button>
+            </div>
+            <div class="filter-card">
+                <h4>Categories</h4>
+                <label class="checkbox-label">
+                    <input type="checkbox" class="filter" value="tech"> Technology
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" class="filter" value="busin"> Business
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" class="filter" value="arts"> Arts & Design
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" class="filter" value="general"> General Education
+                </label>
+            </div>
+            <div class="filter-card">
+                <h4>Availability</h4>
+                <label class="radio-label">
+                    <input type="radio" name="availability" value="all" checked> All Statuses
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="availability" value="avail"> Available Now
+                </label>
+            </div>
+            <div class="filter-card">
+                <h4>Year Published</h4>
+                <div class="year-inputs">
+                    <input type="text" placeholder="Min" id="searchmin">
+                    <span>-</span>
+                    <input type="text" placeholder="Max" id="searchmax">
+                </div>
+            </div>
+        </div>
+
+        <div class="catalog-main">
+
+            <!-- ---------- Main Search Bar ---------- -->
+            <div class="main-search-bar">
+                <input type="text" id="mainSearch" placeholder="Search by title, author, or ISBN...">
+                <button id="clearSearchBtn" class="btn-search-clear">Clear Search</button>
+            </div>
+            <div class="active-search-tag" id="activeSearchTag">
+                <span class="tag-label">🔍 Searching: "<span id="activeSearchText"></span>"</span>
+                <a href="#" id="removeSearchTag">✕ Remove</a>
+            </div>
+
+            <div class="catalog-top-bar">
+                <div class="catalog-title">
+                    <h2 id="catalogHeading">All Books</h2>
+                    <span id="resultsCount">Showing results</span>
+                </div>
+                <div class="sort-container">
+                    <label>Sort By:</label>
+                    <select class="sort-select" id="sortOption">
+                        <option value="relevance">Relevance</option>
+                        <option value="recent">Newest</option>
+                        <option value="az">Title</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="books-wrapper">
+                <div class="books-grid" id="bookContainer">
+                    <div class="loading-state">Loading the catalog…</div>
+                </div>
+                <div class="pagination" id="paginationContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div>© 2026 STI Baliuag Main Library. All rights reserved.</div>
+        <div></div>
+    </footer>
+
+    <script src="/shared/api.js"></script>
+    <script>
+        /* =====================================================
+           Catalog — live data from /api/books
+           ===================================================== */
+        let ALL_BOOKS = [];
+
+        const bookContainer = document.getElementById('bookContainer');
+        const paginationContainer = document.getElementById('paginationContainer');
+        const resultsCount = document.getElementById('resultsCount');
+        const catalogHeading = document.getElementById('catalogHeading');
+        const mainSearchInput = document.getElementById('mainSearch');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const activeSearchTag = document.getElementById('activeSearchTag');
+        const activeSearchText = document.getElementById('activeSearchText');
+        const removeSearchTag = document.getElementById('removeSearchTag');
+
+        const booksPerPage = 8;
+        let currentPage = 1;
+        let currentFilteredBooks = [];
+
+        const categoryTitles = {
+            tech: 'Technology Collection',
+            busin: 'Business Collection',
+            arts: 'Arts & Design Collection',
+            general: 'General Education Collection'
+        };
+
+        function statusMeta(status) {
+            switch (status) {
+                case 'avail': return { badgeClass: 'badge-available', badgeText: 'Available' };
+                case 'you-borrowed': return { badgeClass: 'badge-you', badgeText: 'Borrowed by You' };
+                case 'pending-return': return { badgeClass: 'badge-pending', badgeText: 'Return Pending' };
+                case 'ready-pickup': return { badgeClass: 'badge-ready', badgeText: 'Ready for Pickup' };
+                case 'in-queue': return { badgeClass: 'badge-queue', badgeText: 'In Queue' };
+                default: return { badgeClass: 'badge-borrowed', badgeText: 'Borrowed' };
+            }
+        }
+
+        function buildActionButton(book, status) {
+            switch (status) {
+                case 'avail':
+                    return `<button class="btn-reserve-now" data-action="borrow" data-isbn="${API.esc(book.isbn)}" data-title="${API.esc(book.title)}">Borrow Now</button>`;
+                case 'you-borrowed':
+                    return `<button class="btn-reserve-disabled" disabled>Currently Borrowed</button>`;
+                case 'pending-return':
+                    return `<button class="btn-reserve-disabled" disabled>Return Pending</button>`;
+                case 'ready-pickup':
+                    return `<button class="btn-reserve-now" data-action="pickup" data-id="${API.esc(book.myReservationId || '')}" data-title="${API.esc(book.title)}">Confirm Pickup</button>`;
+                case 'in-queue':
+                    return `<button class="btn-reserve-disabled" disabled>In Queue</button>`;
+                default:
+                    return `<button class="btn-reserve-now" data-action="waitlist" data-isbn="${API.esc(book.isbn)}" data-title="${API.esc(book.title)}">Join Waitlist</button>`;
+            }
+        }
+
+        function updateSearchTag(query) {
+            if (query) {
+                activeSearchText.textContent = query;
+                activeSearchTag.classList.add('show');
+            } else {
+                activeSearchTag.classList.remove('show');
+            }
+        }
+
+        function applyFilters() {
+            const mainQuery = mainSearchInput.value.trim().toLowerCase();
+            const authorQuery = document.getElementById('searchau').value.trim().toLowerCase();
+            const isbnQuery = document.getElementById('searchisbn').value.trim().toLowerCase();
+            const minYear = parseInt(document.getElementById('searchmin').value, 10) || 0;
+            const maxYear = parseInt(document.getElementById('searchmax').value, 10) || 9999;
+
+            const checkedCategories = Array.from(document.querySelectorAll('.filter:checked')).map(cb => cb.value);
+            const availabilityValue = document.querySelector('input[name="availability"]:checked').value;
+
+            let filtered = ALL_BOOKS.filter(book => {
+                const status = book.status;
+
+                if (mainQuery) {
+                    const haystack = `${book.title} ${book.author} ${book.isbn}`.toLowerCase();
+                    if (!haystack.includes(mainQuery)) return false;
+                }
+                if (authorQuery && !book.author.toLowerCase().includes(authorQuery)) return false;
+                if (isbnQuery && !book.isbn.toLowerCase().includes(isbnQuery)) return false;
+                if (checkedCategories.length > 0 && !checkedCategories.includes(book.category)) return false;
+                if (availabilityValue === 'avail' && status !== 'avail') return false;
+                if ((book.year || 0) < minYear || (book.year || 0) > maxYear) return false;
+
+                return true;
+            });
+
+            const sortValue = document.getElementById('sortOption').value;
+            if (sortValue === 'recent') {
+                filtered.sort((a, b) => (b.year || 0) - (a.year || 0));
+            } else if (sortValue === 'az') {
+                filtered.sort((a, b) => a.title.localeCompare(b.title));
+            }
+
+            if (mainQuery) {
+                catalogHeading.textContent = 'Search Results';
+            } else if (checkedCategories.length === 1) {
+                catalogHeading.textContent = categoryTitles[checkedCategories[0]];
+            } else {
+                catalogHeading.textContent = 'All Books';
+            }
+
+            updateSearchTag(mainSearchInput.value.trim());
+
+            currentPage = 1;
+            renderPage(filtered);
+        }
+
+        function renderPage(filteredBooks) {
+            currentFilteredBooks = filteredBooks;
+            const totalItems = filteredBooks.length;
+            const totalPages = Math.max(1, Math.ceil(totalItems / booksPerPage));
+
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const start = (currentPage - 1) * booksPerPage;
+            const end = start + booksPerPage;
+            const pageBooks = filteredBooks.slice(start, end);
+
+            if (totalItems === 0) {
+                bookContainer.innerHTML = `<div class="no-results">No books found matching your search or filters.</div>`;
+                resultsCount.textContent = 'No results found';
+            } else {
+                bookContainer.innerHTML = pageBooks.map(book => {
+                    const meta = statusMeta(book.status);
+                    const shortTitle = book.title.length > 34 ? book.title.substring(0, 34) + '...' : book.title;
+
+                    return `
+                        <div class="book-card-item">
+                            <div>
+                                <div class="image-container">
+                                    <img src="${API.esc(book.image)}" alt="${API.esc(book.title)}">
+                                    <span class="status-badge-overlay ${meta.badgeClass}">${meta.badgeText}</span>
+                                </div>
+                                <div class="card-details">
+                                    <h3 class="book">${API.esc(shortTitle)}</h3>
+                                    <p class="author">${API.esc(book.author)}</p>
+                                    <p class="meta-info">ISBN: ${API.esc(book.isbn)}</p>
+                                    <p class="meta-info">Published: ${book.year || '—'}</p>
+                                    <p class="copies-counter">📚 ${book.available} of ${book.total} copies available</p>
+                                </div>
+                            </div>
+                            <div class="card-actions">
+                                ${buildActionButton(book, book.status)}
+                                <button class="btn-view-details" data-isbn="${API.esc(book.isbn)}">View Details</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                const shownEnd = Math.min(end, totalItems);
+                resultsCount.textContent = `Showing ${start + 1}-${shownEnd} of ${totalItems} results`;
+            }
+
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            paginationContainer.innerHTML = '';
+
+            const prevBtn = document.createElement('button');
+            prevBtn.className = 'page-btn';
+            prevBtn.textContent = '<';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.addEventListener('click', () => {
+                if (currentPage > 1) { currentPage--; renderPage(currentFilteredBooks); }
+            });
+            paginationContainer.appendChild(prevBtn);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+                btn.textContent = i;
+                btn.addEventListener('click', () => { currentPage = i; renderPage(currentFilteredBooks); });
+                paginationContainer.appendChild(btn);
+            }
+
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'page-btn';
+            nextBtn.textContent = '>';
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.addEventListener('click', () => {
+                if (currentPage < totalPages) { currentPage++; renderPage(currentFilteredBooks); }
+            });
+            paginationContainer.appendChild(nextBtn);
+        }
+
+        function resetFilters() {
+            mainSearchInput.value = '';
+            document.getElementById('searchau').value = '';
+            document.getElementById('searchisbn').value = '';
+            document.getElementById('searchmin').value = '';
+            document.getElementById('searchmax').value = '';
+            document.querySelectorAll('.filter').forEach(cb => cb.checked = false);
+            document.querySelector('input[name="availability"][value="all"]').checked = true;
+            document.getElementById('sortOption').selectedIndex = 0;
+            window.history.replaceState({}, document.title, window.location.pathname);
+            applyFilters();
+        }
+
+        /* ---------- Event Listeners ---------- */
+        mainSearchInput.addEventListener('input', applyFilters);
+        document.getElementById('searchau').addEventListener('input', applyFilters);
+        document.getElementById('searchisbn').addEventListener('input', applyFilters);
+        document.getElementById('searchmin').addEventListener('input', applyFilters);
+        document.getElementById('searchmax').addEventListener('input', applyFilters);
+        document.querySelectorAll('.filter').forEach(cb => cb.addEventListener('change', applyFilters));
+        document.querySelectorAll('input[name="availability"]').forEach(r => r.addEventListener('change', applyFilters));
+        document.getElementById('sortOption').addEventListener('change', applyFilters);
+        document.getElementById('resetFiltersBtn').addEventListener('click', resetFilters);
+
+        clearSearchBtn.addEventListener('click', () => {
+            mainSearchInput.value = '';
+            window.history.replaceState({}, document.title, window.location.pathname);
+            applyFilters();
+            mainSearchInput.focus();
+        });
+
+        removeSearchTag.addEventListener('click', (e) => {
+            e.preventDefault();
+            mainSearchInput.value = '';
+            window.history.replaceState({}, document.title, window.location.pathname);
+            applyFilters();
+        });
+
+        mainSearchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') e.preventDefault();
+        });
+
+        /* ---------- Card Actions ---------- */
+        bookContainer.addEventListener('click', async (e) => {
+            if (e.target.classList.contains('btn-view-details')) {
+                window.location.href = `book.html?isbn=${encodeURIComponent(e.target.dataset.isbn)}`;
+                return;
+            }
+
+            const action = e.target.dataset.action;
+            if (!action) return;
+            const isbn = e.target.dataset.isbn;
+            const id = e.target.dataset.id;
+            const title = e.target.dataset.title;
+            e.target.disabled = true;
+
+            try {
+                if (action === 'borrow') {
+                    await API.post('/api/student/borrow', { isbn, action: 'borrow', days: 14 });
+                    alert(`"${title}" has been borrowed for 14 days!\nDue date is shown under My Books & Reservations.`);
+                }
+
+                if (action === 'waitlist') {
+                    const confirmed = confirm(`"${title}" is currently out of stock. Join the waitlist to be notified when it's ready for pickup?`);
+                    if (!confirmed) { e.target.disabled = false; return; }
+                    await API.post('/api/student/borrow', { isbn, action: 'reserve' });
+                    alert(`You've joined the waitlist for "${title}".\nThe librarian will confirm your reservation — check My Books & Reservations for updates.`);
+                }
+
+                if (action === 'pickup') {
+                    const input = prompt(`Your reserved copy of "${title}" is ready! How many days would you like to borrow it for? (Max: 14 days)`);
+                    if (input === null) { e.target.disabled = false; return; }
+                    const days = parseInt(input, 10);
+                    if (isNaN(days) || days < 1 || days > 14) {
+                        alert('Invalid input. Please enter a number between 1 and 14 days.');
+                        e.target.disabled = false;
+                        return;
+                    }
+                    await API.post(`/api/student/reservations/${id}`, { action: 'pickup', days });
+                    alert(`"${title}" has been added to your Current Borrowings.`);
+                }
+
+                await loadBooks();
+                applyFilters();
+            } catch (err) {
+                API.alertError(err);
+                e.target.disabled = false;
+            }
+        });
+
+        /* ---------- Load ---------- */
+        async function loadBooks() {
+            const data = await API.get('/api/books');
+            ALL_BOOKS = data.books || [];
+        }
+
+        (async function init() {
+            const me = await API.requireRole('student');
+            if (!me) return;
+            API.initHeader();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const incomingQuery = urlParams.get('q');
+            if (incomingQuery) mainSearchInput.value = incomingQuery;
+
+            try {
+                await loadBooks();
+                applyFilters();
+            } catch (e) {
+                bookContainer.innerHTML = `<div class="no-results">Could not load the catalog. Please refresh the page.</div>`;
+                API.alertError(e);
+            }
+        })();
+    </script>
+
+</body>
+</html>

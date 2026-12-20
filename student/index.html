@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STI Baliuag Main Library</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        header {
+            background-color: #ffffff;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 18px;
+            color: #005696;
+        }
+
+        nav a {
+            margin: 0 15px;
+            text-decoration: none;
+            color: #666;
+            padding-bottom: 5px;
+        }
+
+        nav a.active {
+            color: #000;
+            font-weight: bold;
+            border-bottom: 2px solid #0056b3;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-menu img {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+        }
+
+        .profile-dropdown-container,
+        .notif-dropdown-container {
+            position: relative;
+        }
+
+        .profile-trigger,
+        .notif-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 20px;
+            transition: background-color 0.2s ease;
+            user-select: none;
+        }
+
+        .profile-trigger:hover,
+        .notif-trigger:hover {
+            background-color: #f0f2f5;
+        }
+
+        .profile-dropdown,
+        .notif-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+        }
+
+        .profile-dropdown {
+            width: 200px;
+            padding: 6px 0;
+        }
+
+        .notif-dropdown {
+            width: 280px;
+            padding: 12px 16px;
+        }
+
+        .profile-dropdown.active,
+        .notif-dropdown.active {
+            display: block;
+        }
+
+        .notif-header {
+            font-size: 14px;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .notif-item {
+            margin-bottom: 10px;
+        }
+
+        .notif-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .notif-date {
+            font-size: 11px;
+            font-weight: bold;
+            color: #005696;
+            margin: 0 0 3px 0;
+        }
+
+        .notif-text {
+            font-size: 12px;
+            color: #444;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            color: #333333;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background-color 0.2s ease;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f4f6f9;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background-color: #e0e0e0;
+            margin: 6px 0;
+        }
+
+        .dropdown-item.logout {
+            color: #d9534f;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome-card {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .welcome-card h2 {
+            margin-top: 0;
+            font-size: 20px;
+            color: #003366;
+        }
+
+        .welcome-card p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .search-box input {
+            width: 100%;
+            max-width: 450px;
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+        }
+
+        .left-column {
+            flex: 2;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .column-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .column-header h3 {
+            margin: 0;
+            color: #003366;
+        }
+
+        .column-header a {
+            color: #0056b3;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .column-header a:hover {
+            text-decoration: underline;
+        }
+
+        .book-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+        }
+
+        .book-details {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .book-cover {
+            width: 50px;
+            height: 70px;
+            background-color: #f0f4f8;
+            border-radius: 4px;
+            object-fit: cover;
+            border: 1px solid #e0e0e0;
+        }
+
+        .book-info h4 {
+            margin: 0 0 5px 0;
+            font-size: 15px;
+            color: #1a202c;
+        }
+
+        .book-info p {
+            margin: 0 0 8px 0;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .badge-overdue {
+            background-color: #fde8e8;
+            color: #c5221f;
+        }
+
+        .badge-borrowed {
+            background-color: #e8f0fe;
+            color: #1a73e8;
+        }
+
+        .due-date {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .btn-renew {
+            background-color: #003366;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-renew:hover {
+            background-color: #002244;
+        }
+
+        .btn-return {
+            background-color: white;
+            color: #003366;
+            border: 1px solid #003366;
+            padding: 7px 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-return:hover {
+            background-color: #f0f4f8;
+        }
+
+        .action-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .view-details-link {
+            font-size: 11px;
+            font-weight: bold;
+            color: #0056b3;
+            text-decoration: none;
+            border: 1px solid #cfe0f5;
+            background-color: #eef4fc;
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .view-details-link:hover {
+            background-color: #dbe9fb;
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 10px;
+            color: #888;
+            font-size: 13px;
+        }
+
+        .right-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .sidebar-card {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .sidebar-card h3 {
+            margin-top: 0;
+            font-size: 16px;
+            color: #003366;
+        }
+
+        .sub-text {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .rec-item-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .rec-item-link:hover .rec-info h5 {
+            text-decoration: underline;
+            color: #0056b3;
+        }
+
+        .rec-item {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .rec-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .rec-item img {
+            width: 45px;
+            height: 60px;
+            background-color: #f0f4f8;
+            border-radius: 4px;
+            object-fit: cover;
+            border: 1px solid #e0e0e0;
+        }
+
+        .rec-info h5 {
+            margin: 0 0 5px 0;
+            font-size: 13px;
+            color: #1a202c;
+            line-height: 1.3;
+        }
+
+        .badge-available {
+            background-color: #e6f4ea;
+            color: #137333;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .announcements-card {
+            background-color: #eef2f5;
+            border: 1px solid #dce2e6;
+        }
+
+        .announcement-item {
+            margin-bottom: 15px;
+        }
+
+        .announcement-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .announcement-item .date {
+            font-size: 12px;
+            font-weight: bold;
+            color: #005696;
+            margin: 0 0 4px 0;
+        }
+
+        .announcement-item p {
+            font-size: 12px;
+            margin: 0;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        footer {
+            background-color: #e5e7eb;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #555;
+            margin-top: 200px;
+        }
+
+        footer a {
+            color: #555;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        .counter-badge {
+            display: inline-block;
+            background: #eef4fc;
+            color: #005696;
+            border: 1px solid #cfe0f5;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+        .announcement-empty {
+            font-size: 12px;
+            color: #889;
+            font-style: italic;
+            margin: 0;
+        }
+        .welcome-name { color: #003366; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">STI Baliuag Main Library</div>
+        <nav>
+            <a href="index.html" class="active">Home</a>
+            <a href="catalog.html">Catalog</a>
+            <a href="my-books.html">My Books & Reservations</a>
+        </nav>
+        <div class="user-menu">
+            <div class="notif-dropdown-container">
+                <div class="notif-trigger" id="notifTrigger" title="Announcements">
+                    <span>🔔</span>
+                </div>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">📢 Library Announcements</div>
+                    <div id="notifListContainer"></div>
+                </div>
+            </div>
+
+            <div class="profile-dropdown-container">
+                <div class="profile-trigger" id="profileTrigger">
+                    <img id="headerAvatarImg" src="" alt="Profile" style="display:none;">
+                    <span id="headerAvatarFallback">👤</span>
+                    <span>Profile</span>
+                </div>
+                <div class="profile-dropdown" id="profileDropdown">
+                    <a href="profile.html" class="dropdown-item">⚙️ Profile Settings</a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item logout" data-logout>🚪 Log out</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <div class="welcome-card">
+            <h2>Welcome back, <span class="welcome-name" id="welcomeName">Student</span>! 👋</h2>
+            <p>Ready to dive into your next research topic? Search the catalog or check your current loans.</p>
+            <div class="search-box">
+                <input type="text" id="searchnow" placeholder="Search for books, authors, or ISBN (Press Enter)...">
+            </div>
+        </div>
+
+        <div class="main-content">
+
+            <div class="left-column">
+                <div class="column-header">
+                    <h3>🔖 Currently Borrowed</h3>
+                    <a href="my-books.html" id="viewcurrent">View All</a>
+                </div>
+
+                <div id="borrowedContainer">
+                    <div class="empty-state">Loading your borrowings…</div>
+                </div>
+            </div>
+
+            <div class="right-column">
+
+                <div class="sidebar-card">
+                    <h3>✨ Recommended</h3>
+                    <p class="sub-text">Popular picks from the Technology collection</p>
+                    <div id="recommendedContainer">
+                        <div class="empty-state">Loading…</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-card announcements-card">
+                    <h3>📢 Announcements</h3>
+                    <div id="announcementsContainer">
+                        <p class="announcement-empty">Loading announcements…</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <footer>
+        <div>© 2026 STI Baliuag Main Library. All rights reserved.</div>
+        <div></div>
+    </footer>
+
+    <script src="/shared/api.js"></script>
+    <script>
+        /* ---------- Guard: students only ---------- */
+        let ME = null;
+
+        /* ---------- Quick Search ---------- */
+        const searchInput = document.getElementById('searchnow');
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const query = searchInput.value.trim();
+                window.location.href = query
+                    ? `catalog.html?q=${encodeURIComponent(query)}`
+                    : 'catalog.html';
+            }
+        });
+
+        /* ---------- Currently Borrowed (ALL of them) ---------- */
+        const borrowedContainer = document.getElementById('borrowedContainer');
+
+        function renderBorrowed(borrowings) {
+            if (!borrowings || borrowings.length === 0) {
+                borrowedContainer.innerHTML = `<div class="empty-state">You have no borrowed books right now. Visit the <a href="catalog.html">Catalog</a> to borrow one!</div>`;
+                return;
+            }
+
+            borrowedContainer.innerHTML = borrowings.map(entry => {
+                const book = entry.book;
+                if (!book) return '';
+
+                const overdue = entry.overdue;
+                const badgeClass = overdue ? 'badge-overdue' : 'badge-borrowed';
+                const badgeText = overdue
+                    ? `⚠️ Overdue: ${entry.overdueDays} Day${entry.overdueDays !== 1 ? 's' : ''}`
+                    : '🕒 Borrowed';
+
+                return `
+                    <div class="book-card">
+                        <div class="book-details">
+                            <img src="${API.esc(book.image)}" class="book-cover" alt="${API.esc(book.title)}">
+                            <div class="book-info">
+                                <h4>${API.esc(book.title)} <a href="book.html?isbn=${encodeURIComponent(book.isbn)}" class="view-details-link">View Details</a></h4>
+                                <p>${API.esc(book.author)}</p>
+                                <div>
+                                    <span class="status-badge ${badgeClass}">${badgeText}</span>
+                                    <span class="due-date">Due: ${API.esc(entry.dueDateText)}</span>
+                                    <span class="counter-badge">${book.available}/${book.total} on shelf</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="action-group">
+                            <button class="btn-renew" data-id="${entry.id}" data-title="${API.esc(book.title)}">Renew</button>
+                            <button class="btn-return" data-id="${entry.id}" data-title="${API.esc(book.title)}">Return</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        borrowedContainer.addEventListener('click', async (e) => {
+            const id = e.target.dataset.id;
+            const title = e.target.dataset.title;
+            if (!id) return;
+
+            if (e.target.classList.contains('btn-renew')) {
+                const input = prompt(`How many days would you like to renew "${title}" for? (1–7 days)`);
+                if (input === null) return;
+                const days = parseInt(input, 10);
+                if (isNaN(days) || days < 1 || days > 7) {
+                    alert('Invalid input. Please enter a number between 1 and 7 days.');
+                    return;
+                }
+                try {
+                    const result = await API.post(`/api/student/loans/${id}`, { action: 'renew', days });
+                    alert(`Renewal confirmed! "${title}" is now due ${result.dueDateText}.`);
+                    await loadPage();
+                } catch (err) { API.alertError(err); }
+            }
+
+            if (e.target.classList.contains('btn-return')) {
+                try {
+                    await API.post(`/api/student/loans/${id}`, { action: 'request-return' });
+                    alert(`Return request placed for "${title}". Please hand over the physical copy at the front desk.\n\nThis item now appears under "Returning (Pending)" on your My Books & Reservations page.`);
+                    await loadPage();
+                } catch (err) { API.alertError(err); }
+            }
+        });
+
+        /* ---------- Recommended (with copy counters) ---------- */
+        const recommendedContainer = document.getElementById('recommendedContainer');
+
+        function renderRecommended(books) {
+            const picks = (books || [])
+                .filter(b => b.category === 'tech' && b.available > 0 && b.status === 'avail')
+                .slice(0, 2);
+
+            if (picks.length === 0) {
+                recommendedContainer.innerHTML = `<div class="empty-state">Nothing available right now — check back soon!</div>`;
+                return;
+            }
+
+            recommendedContainer.innerHTML = picks.map(b => `
+                <a href="book.html?isbn=${encodeURIComponent(b.isbn)}" class="rec-item-link">
+                    <div class="rec-item">
+                        <img src="${API.esc(b.image)}" alt="${API.esc(b.title)}">
+                        <div class="rec-info">
+                            <h5>${API.esc(b.title.length > 40 ? b.title.substring(0, 40) + '...' : b.title)}</h5>
+                            <span class="badge-available">${b.available}/${b.total} available</span>
+                        </div>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        /* ---------- Announcements (published by the admin) ---------- */
+        const announcementsContainer = document.getElementById('announcementsContainer');
+
+        async function renderAnnouncements() {
+            try {
+                const data = await API.get('/api/announcements');
+                const list = (data.announcements || []).slice(0, 4);
+                if (list.length === 0) {
+                    announcementsContainer.innerHTML = `<p class="announcement-empty">No announcements right now.</p>`;
+                    return;
+                }
+                announcementsContainer.innerHTML = list.map(a => `
+                    <div class="announcement-item">
+                        <p class="date">${API.esc(a.date)}</p>
+                        <p>${API.esc(a.message)}</p>
+                    </div>
+                `).join('');
+            } catch (e) {
+                announcementsContainer.innerHTML = `<p class="announcement-empty">Unable to load announcements.</p>`;
+            }
+        }
+
+        /* ---------- Load everything ---------- */
+        async function loadPage() {
+            const [dash, booksData] = await Promise.all([
+                API.get('/api/student/dashboard'),
+                API.get('/api/books')
+            ]);
+            document.getElementById('welcomeName').textContent = dash.user.name.split(' ')[0] || 'Student';
+            renderBorrowed(dash.borrowings);
+            renderRecommended(booksData.books);
+        }
+
+        (async function init() {
+            ME = await API.requireRole('student');
+            if (!ME) return;
+            API.initHeader();
+            try {
+                await Promise.all([loadPage(), renderAnnouncements()]);
+            } catch (e) {
+                API.alertError(e);
+            }
+        })();
+    </script>
+</body>
+</html>
