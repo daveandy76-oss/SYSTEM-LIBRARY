@@ -49,7 +49,8 @@ function applyRewrite(pathname) {
 }
 
 /* ---- API dispatch: exact file if present, otherwise the same
-   single catch-all function Vercel uses (api/[...slug].js) ---- */
+   single function Vercel uses (api/handler.js, reached there via
+   the vercel.json /api → /api/handler rewrite funnel) ---- */
 function findApiHandler(relSegments) {
     if (relSegments.length > 0) {
         const exact = path.join(ROOT, 'api', ...relSegments) + '.js';
@@ -57,8 +58,8 @@ function findApiHandler(relSegments) {
         const index = path.join(ROOT, 'api', ...relSegments, 'index.js');
         if (fs.existsSync(index)) return index;
     }
-    const catchAll = path.join(ROOT, 'api', '[...slug].js');
-    if (fs.existsSync(catchAll)) return catchAll;
+    const handler = path.join(ROOT, 'api', 'handler.js');
+    if (fs.existsSync(handler)) return handler;
     return null;
 }
 
@@ -83,17 +84,12 @@ async function handleApi(req, res, pathname, search) {
         return;
     }
 
-    // Attach query + parsed body the way Vercel does, including the
-    // catch-all `slug` path parameter from api/[...slug].js.
+    // Attach query + parsed body the way Vercel does. Emulate the
+    // vercel.json rewrite funnel: every /api/* request reaches
+    // api/handler.js with the original path in ?path=…
     req.query = Object.fromEntries(new URLSearchParams(search));
-    const handlerName = path.basename(handlerFile);
-    if (handlerName === '[...slug].js') {
-        req.query.slug = segments;
-    } else {
-        const dynamicMatch = handlerName.match(/^\[(.+)\]\.js$/);
-        if (dynamicMatch && segments.length > 0) {
-            req.query[dynamicMatch[1]] = segments[segments.length - 1];
-        }
+    if (!('path' in req.query) && rel !== 'handler') {
+        req.query.path = rel;
     }
     if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
         const raw = await readBody(req);

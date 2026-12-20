@@ -80,7 +80,7 @@ intentionally not published in this repository.
 index.html              landing page (portal chooser)
 student/                📚 student site (own layout & navigation)
 admin/                  🛡️ admin panel (own layout & navigation)
-api/[...slug].js        ⚙️ the single serverless function (all /api/* routes)
+api/handler.js          ⚙️ the single serverless function (all /api/* routes)
 server/                 API implementation
   router.js             internal router: path segments → handler
   _lib/                 storage adapter (cloud KV ⇄ local JSON), seed, helpers
@@ -92,9 +92,13 @@ vercel.json             legacy URL redirects (old .html paths → new pages)
 ```
 
 > **Why one function?** Vercel's Hobby plan limits a deployment to 12 serverless
-> functions. The whole API is therefore served by one catch-all function
-> (`api/[...slug].js`) that dispatches internally — same URLs, same behaviour,
-> and plenty of headroom to add more endpoints later.
+> functions, and Vercel's zero-config api router only matches *single*-segment
+> paths against bracket-named files (a root `api/[...slug].js` never receives
+> `/api/auth/login` — it 404s at the platform level). So `vercel.json` rewrites
+> every `/api/*` request to one literal file, `api/handler.js`, forwarding the
+> original path as `?path=…`; that function dispatches internally through
+> `server/router.js`. Same URLs, same behaviour, one function, plenty of
+> headroom to add endpoints later.
 
 ### Old links
 

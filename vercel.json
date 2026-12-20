@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/api", "destination": "/api/handler" },
+    { "source": "/api/:apipath(.*)", "destination": "/api/handler?path=:apipath" },
     { "source": "/LIBRARYSYSTEM.html", "destination": "/student/index.html" },
     { "source": "/Catalog.html", "destination": "/student/catalog.html" },
     { "source": "/BookDetails.html", "destination": "/student/book.html" },
