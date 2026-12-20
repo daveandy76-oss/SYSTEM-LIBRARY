@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile - STI Baliuag Main Library</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        header {
+            background-color: #ffffff;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 18px;
+            color: #005696;
+        }
+
+        nav a {
+            margin: 0 15px;
+            text-decoration: none;
+            color: #666;
+            padding-bottom: 5px;
+        }
+
+        nav a.active {
+            color: #000;
+            font-weight: bold;
+            border-bottom: 2px solid #0056b3;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-menu img {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .profile-dropdown-container,
+        .notif-dropdown-container {
+            position: relative;
+        }
+
+        .profile-trigger,
+        .notif-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 20px;
+            transition: background-color 0.2s ease;
+            user-select: none;
+        }
+
+        .profile-trigger:hover,
+        .notif-trigger:hover {
+            background-color: #f0f2f5;
+        }
+
+        .profile-dropdown,
+        .notif-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+        }
+
+        .profile-dropdown {
+            width: 200px;
+            padding: 6px 0;
+        }
+
+        .notif-dropdown {
+            width: 280px;
+            padding: 12px 16px;
+        }
+
+        .profile-dropdown.active,
+        .notif-dropdown.active {
+            display: block;
+        }
+
+        .notif-header {
+            font-size: 14px;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .notif-item { margin-bottom: 10px; }
+        .notif-item:last-child { margin-bottom: 0; }
+
+        .notif-date {
+            font-size: 11px;
+            font-weight: bold;
+            color: #005696;
+            margin: 0 0 3px 0;
+        }
+
+        .notif-text {
+            font-size: 12px;
+            color: #444;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            color: #333333;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background-color 0.2s ease;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f4f6f9;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background-color: #e0e0e0;
+            margin: 6px 0;
+        }
+
+        .dropdown-item.logout {
+            color: #d9534f;
+        }
+
+        .app-layout {
+            display: flex;
+            min-height: calc(100vh - 120px);
+        }
+
+        .sidebar {
+            width: 240px;
+            background-color: #f8fafc;
+            border-right: 1px solid #e2e8f0;
+            padding: 24px 16px;
+            flex-shrink: 0;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding-left: 8px;
+        }
+
+        .admin-avatar {
+            width: 36px;
+            height: 36px;
+            background-color: #e2e8f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            overflow: hidden;
+        }
+
+        .admin-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .admin-info h4 {
+            margin: 0;
+            font-size: 15px;
+            color: #003366;
+            font-weight: bold;
+        }
+
+        .admin-info p {
+            margin: 2px 0 0 0;
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            text-decoration: none;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: #f1f5f9;
+            color: #003366;
+        }
+
+        .sidebar-menu li.active a {
+            background-color: #dbeafe;
+            color: #1e40af;
+            font-weight: bold;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 30px 40px;
+        }
+
+        .page-title {
+            margin: 0 0 25px 0;
+            font-size: 26px;
+            color: #0f172a;
+            font-weight: bold;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .profile-card {
+            text-align: center;
+        }
+
+        .avatar-circle {
+            width: 110px;
+            height: 110px;
+            background-color: #f1f5f9;
+            border-radius: 50%;
+            margin: 0 auto 16px auto;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #94a3b8;
+        }
+
+        .avatar-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-card h2 {
+            margin: 0 0 6px 0;
+            font-size: 20px;
+            color: #003366;
+            font-weight: bold;
+        }
+
+        .student-id {
+            margin: 0 0 4px 0;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .course-title {
+            margin: 0 0 20px 0;
+            font-size: 13px;
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .btn-edit {
+            width: 100%;
+            background-color: #003366;
+            color: #ffffff;
+            border: none;
+            padding: 10px 0;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-edit:hover {
+            background-color: #002244;
+        }
+
+        .account-details-card h3 {
+            margin: 0 0 16px 0;
+            font-size: 16px;
+            color: #0f172a;
+            font-weight: bold;
+        }
+
+        .detail-item {
+            margin-bottom: 14px;
+        }
+
+        .detail-item label {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 3px;
+        }
+
+        .detail-item p {
+            margin: 0;
+            font-size: 13px;
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        .badge-active {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background-color: #dbeafe;
+            color: #1d4ed8;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 12px;
+            margin-top: 5px;
+        }
+
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .stat-card {
+            padding: 18px;
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .stat-icon {
+            color: #003366;
+            font-size: 16px;
+        }
+
+        .stat-title {
+            font-size: 10px;
+            font-weight: bold;
+            color: #475569;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: bold;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .stat-sub {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .activity-card {
+            padding: 20px 24px;
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .activity-header h3 {
+            margin: 0;
+            font-size: 17px;
+            color: #0f172a;
+            font-weight: bold;
+        }
+
+        .view-all {
+            color: #005696;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .activity-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .activity-table th {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 600;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .activity-table td {
+            padding: 14px 0;
+            font-size: 12px;
+            color: #334155;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .activity-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .action-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .icon-badge {
+            width: 26px;
+            height: 26px;
+            background-color: #dbeafe;
+            color: #1e40af;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .item-name {
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .pill-completed { background-color: #e2e8f0; color: #475569; }
+        .pill-active { background-color: #dbeafe; color: #1d4ed8; }
+        .pill-ready { background-color: #e0f2fe; color: #0369a1; }
+        .pill-settled { background-color: #e2e8f0; color: #475569; }
+
+        .no-activity {
+            text-align: center;
+            padding: 30px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        /* ---------- Activity Log Tab: Filter Chips ---------- */
+        .filter-chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .filter-chip {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-chip:hover {
+            background-color: #e2e8f0;
+        }
+
+        .filter-chip.active {
+            background-color: #003366;
+            color: #ffffff;
+            border-color: #003366;
+        }
+
+        /* ---------- Edit Profile Modal ---------- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background-color: #ffffff;
+            border-radius: 12px;
+            width: 380px;
+            max-width: 90%;
+            padding: 28px;
+            text-align: center;
+        }
+
+        .modal-box h3 {
+            margin: 0 0 6px 0;
+            font-size: 18px;
+            color: #0f172a;
+        }
+
+        .modal-subtitle {
+            font-size: 12px;
+            color: #64748b;
+            margin: 0 0 20px 0;
+        }
+
+        .modal-avatar-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            margin: 0 auto 18px auto;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+            color: #94a3b8;
+        }
+
+        .modal-avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .file-input-label {
+            display: inline-block;
+            background-color: #eef4fc;
+            color: #0056b3;
+            border: 1px solid #cfe0f5;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 22px;
+            transition: background-color 0.2s ease;
+        }
+
+        .file-input-label:hover {
+            background-color: #dbe9fb;
+        }
+
+        #profilePicInput {
+            display: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-modal-cancel {
+            flex: 1;
+            background-color: #ffffff;
+            color: #475569;
+            border: 1px solid #cbd5e0;
+            padding: 10px 0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-modal-cancel:hover {
+            background-color: #f7fafc;
+        }
+
+        .btn-modal-save {
+            flex: 1;
+            background-color: #003366;
+            color: #ffffff;
+            border: none;
+            padding: 10px 0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-modal-save:hover {
+            background-color: #002244;
+        }
+
+        .modal-note {
+            font-size: 10px;
+            color: #94a3b8;
+            margin-top: 14px;
+        }
+
+        footer {
+            background-color: #e5e7eb;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #555;
+            margin-top: 40px;
+        }
+
+        footer a {
+            color: #555;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        /* extra pills used by the live activity log */
+        .pill-overdue { background: #fee2e2; color: #dc2626; }
+        .pill-renewed { background: #e0e7ff; color: #4338ca; }
+        .pill-pending { background: #fef3c7; color: #a16207; }
+        .pill-charged { background: #fee2e2; color: #dc2626; }
+
+        /* modal: editable profile fields */
+        .modal-field { margin-bottom: 14px; }
+        .modal-field label {
+            display: block;
+            font-size: 11px;
+            font-weight: bold;
+            color: #475569;
+            margin-bottom: 5px;
+        }
+        .modal-field input[type="text"] {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 13px;
+            box-sizing: border-box;
+        }
+        .modal-field input[type="text"]:focus {
+            outline: none;
+            border-color: #1a5b92;
+        }
+
+        .stat-loading { color: #94a3b8; font-size: 20px; }
+        .no-activity { text-align: center; color: #94a3b8; padding: 22px 8px !important; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">STI Baliuag Main Library</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="catalog.html">Catalog</a>
+            <a href="my-books.html">My Books & Reservations</a>
+        </nav>
+        <div class="user-menu">
+            <div class="notif-dropdown-container">
+                <div class="notif-trigger" id="notifTrigger" title="Announcements">
+                    <span>🔔</span>
+                </div>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">📢 Library Announcements</div>
+                    <div id="notifListContainer"></div>
+                </div>
+            </div>
+
+            <div class="profile-dropdown-container">
+                <div class="profile-trigger" id="profileTrigger">
+                    <img id="headerAvatarImg" src="" alt="Profile" style="display:none;">
+                    <span id="headerAvatarFallback">👤</span>
+                    <span>Profile</span>
+                </div>
+                <div class="profile-dropdown" id="profileDropdown">
+                    <a href="profile.html" class="dropdown-item">⚙️ Profile Settings</a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item logout" data-logout>🚪 Log out</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <div class="admin-profile">
+                <div class="admin-avatar" id="sidebarAvatar">🎓</div>
+                <div class="admin-info">
+                    <h4 id="sidebarName">Student</h4>
+                    <p id="sidebarCourse">—</p>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="active" id="navDashboard"><a data-tab="dashboardTab"><span>📊</span> Dashboard</a></li>
+                <li id="navActivity"><a data-tab="activityLogTab"><span>📜</span> Activity Log</a></li>
+            </ul>
+        </aside>
+
+        <main class="content-area">
+            <h1 class="page-title" id="pageTitle">Student Profile</h1>
+
+            <!-- ===================== TAB 1: DASHBOARD ===================== -->
+            <div class="tab-panel active" id="dashboardTab">
+                <div class="profile-grid">
+
+                    <div class="left-column">
+
+                        <div class="card profile-card">
+                            <div class="avatar-circle" id="mainAvatarCircle">👤</div>
+                            <h2 id="profileName">…</h2>
+                            <p class="student-id" id="profileId">ID: —</p>
+                            <p class="course-title" id="profileCourse">—</p>
+                            <button class="btn-edit" id="editProfileBtn">Edit Profile</button>
+                        </div>
+
+                        <div class="card account-details-card">
+                            <h3>Account Details</h3>
+
+                            <div class="detail-item">
+                                <label>Email</label>
+                                <p id="profileEmail">—</p>
+                            </div>
+
+                            <div class="detail-item">
+                                <label>Contact Number</label>
+                                <p id="profileContact">—</p>
+                            </div>
+
+                            <span class="badge-active" id="profileStatus">✔ Active Member</span>
+                        </div>
+
+                    </div>
+
+                    <div class="right-column">
+
+                        <div class="stats-row">
+
+                            <div class="card stat-card">
+                                <div class="stat-header">
+                                    <span class="stat-icon">📄</span>
+                                    <span class="stat-title">BOOKS BORROWED</span>
+                                </div>
+                                <div class="stat-value" id="statBorrowed">…</div>
+                                <div class="stat-sub" id="statBorrowedSub">Total to date</div>
+                            </div>
+
+                            <div class="card stat-card">
+                                <div class="stat-header">
+                                    <span class="stat-icon">🔖</span>
+                                    <span class="stat-title">ACTIVE RESERVATIONS</span>
+                                </div>
+                                <div class="stat-value" id="statReservations">…</div>
+                                <div class="stat-sub" id="statReservationsSub">Awaiting pickup</div>
+                            </div>
+
+                            <div class="card stat-card">
+                                <div class="stat-header">
+                                    <span class="stat-icon">💳</span>
+                                    <span class="stat-title">FINE BALANCE</span>
+                                </div>
+                                <div class="stat-value" id="statFine">…</div>
+                                <div class="stat-sub" id="statFineSub">—</div>
+                            </div>
+
+                        </div>
+
+                        <div class="card activity-card">
+                            <div class="activity-header">
+                                <h3>Recent Activity</h3>
+                                <a class="view-all" id="viewAllActivityLink">View All</a>
+                            </div>
+
+                            <table class="activity-table" id="recentActivityTable">
+                                <thead>
+                                    <tr>
+                                        <th>Action</th>
+                                        <th>Item</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentActivityBody">
+                                    <tr><td colspan="4" class="no-activity">Loading activity…</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ===================== TAB 2: ACTIVITY LOG ===================== -->
+            <div class="tab-panel" id="activityLogTab">
+
+                <div class="card activity-card">
+                    <div class="activity-header">
+                        <h3>Full Activity Log</h3>
+                    </div>
+
+                    <div class="filter-chip-row" id="filterChipRow">
+                        <button class="filter-chip active" data-filter="all">All</button>
+                        <button class="filter-chip" data-filter="borrowed">📥 Borrowed</button>
+                        <button class="filter-chip" data-filter="returned">↩️ Returned</button>
+                        <button class="filter-chip" data-filter="reserved">🔄 Reserved</button>
+                        <button class="filter-chip" data-filter="renewed">🔁 Renewed</button>
+                        <button class="filter-chip" data-filter="overdue">⚠️ Overdue</button>
+                        <button class="filter-chip" data-filter="fine">💵 Fine</button>
+                    </div>
+
+                    <table class="activity-table" id="fullActivityTable">
+                        <thead>
+                            <tr>
+                                <th>Action</th>
+                                <th>Item</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fullActivityBody">
+                            <tr><td colspan="4" class="no-activity">Loading activity…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+    <footer>
+        <div>© 2026 STI Baliuag Main Library. All rights reserved.</div>
+        <div></div>
+    </footer>
+
+    <!-- ===================== EDIT PROFILE MODAL ===================== -->
+    <div class="modal-overlay" id="editProfileModal">
+        <div class="modal-box">
+            <h3>Edit Profile</h3>
+            <p class="modal-subtitle">Update your display details and profile picture.</p>
+
+            <div class="modal-field">
+                <label>Full Name</label>
+                <input type="text" id="editName" placeholder="Your full name">
+            </div>
+            <div class="modal-field">
+                <label>Course / Program</label>
+                <input type="text" id="editCourse" placeholder="e.g. BS Information Technology">
+            </div>
+            <div class="modal-field">
+                <label>Contact Number</label>
+                <input type="text" id="editContact" placeholder="e.g. +63 912 345 6789">
+            </div>
+
+            <div class="modal-avatar-preview" id="modalAvatarPreview">👤</div>
+
+            <input type="file" id="profilePicInput" accept="image/*">
+            <label for="profilePicInput" class="file-input-label">📷 Choose New Photo</label>
+
+            <div class="modal-actions">
+                <button class="btn-modal-cancel" id="cancelEditBtn">Cancel</button>
+                <button class="btn-modal-save" id="saveEditBtn">Save Changes</button>
+            </div>
+
+            <p class="modal-note">Your student ID and email cannot be changed here. Contact the registrar for record changes.</p>
+        </div>
+    </div>
+
+    <script src="/shared/api.js"></script>
+    <script>
+        let DASH = null;   // latest /api/student/dashboard payload
+
+        /* ---------- Sidebar Tab Switching ---------- */
+        const navDashboard = document.getElementById('navDashboard');
+        const navActivity = document.getElementById('navActivity');
+        const dashboardTab = document.getElementById('dashboardTab');
+        const activityLogTab = document.getElementById('activityLogTab');
+        const pageTitle = document.getElementById('pageTitle');
+
+        function switchTab(tabId) {
+            [navDashboard, navActivity].forEach(li => li.classList.remove('active'));
+            [dashboardTab, activityLogTab].forEach(p => p.classList.remove('active'));
+
+            if (tabId === 'dashboardTab') {
+                navDashboard.classList.add('active');
+                dashboardTab.classList.add('active');
+                pageTitle.textContent = 'Student Profile';
+            } else {
+                navActivity.classList.add('active');
+                activityLogTab.classList.add('active');
+                pageTitle.textContent = 'Activity Log';
+            }
+        }
+
+        navDashboard.querySelector('a').addEventListener('click', () => switchTab('dashboardTab'));
+        navActivity.querySelector('a').addEventListener('click', () => switchTab('activityLogTab'));
+        document.getElementById('viewAllActivityLink').addEventListener('click', () => switchTab('activityLogTab'));
+
+        /* ---------- Activity mapping (log entry -> table row) ---------- */
+        function mapLogEntry(log) {
+            const action = log.action;
+            const note = (log.note || '').toLowerCase();
+
+            switch (action) {
+                case 'borrowed':
+                    return { type: 'borrowed', icon: '📥', action: 'Borrowed', status: 'Active', pillClass: 'pill-active' };
+                case 'returned':
+                    return { type: 'returned', icon: '↩️', action: 'Returned', status: 'Completed', pillClass: 'pill-completed' };
+                case 'reserved':
+                    if (note.includes('cancel')) return { type: 'reserved', icon: '🔄', action: 'Reserved', status: 'Cancelled', pillClass: 'pill-pending' };
+                    if (note.includes('ready')) return { type: 'reserved', icon: '🔄', action: 'Reserved', status: 'Ready', pillClass: 'pill-ready' };
+                    return { type: 'reserved', icon: '🔄', action: 'Reserved', status: 'Requested', pillClass: 'pill-ready' };
+                case 'renewed':
+                    return { type: 'renewed', icon: '🔁', action: 'Renewed', status: 'Extended', pillClass: 'pill-renewed' };
+                case 'overdue':
+                    return { type: 'overdue', icon: '⚠️', action: 'Overdue', status: 'Late', pillClass: 'pill-overdue' };
+                case 'fine':
+                    return { type: 'fine', icon: '💵', action: note.includes('waiv') ? 'Fine Waived' : 'Fine Charged', status: note.includes('waiv') ? 'Waived' : 'Settled', pillClass: 'pill-settled' };
+                case 'reminder':
+                    return { type: 'overdue', icon: '🔔', action: 'Reminder', status: 'Sent', pillClass: 'pill-pending' };
+                case 'account':
+                    return { type: 'account', icon: '👤', action: 'Account', status: 'Updated', pillClass: 'pill-completed' };
+                default:
+                    return { type: action, icon: '📌', action: action.charAt(0).toUpperCase() + action.slice(1), status: 'Logged', pillClass: 'pill-completed' };
+            }
+        }
+
+        function buildRow(log) {
+            const entry = mapLogEntry(log);
+            const item = log.bookTitle && log.bookTitle !== '—'
+                ? log.bookTitle
+                : (log.note || '—');
+            const shortItem = item.length > 52 ? item.substring(0, 52) + '…' : item;
+
+            return `
+                <tr title="${API.esc(log.note || '')}">
+                    <td>
+                        <div class="action-cell">
+                            <span class="icon-badge">${entry.icon}</span>
+                            <span>${entry.action}</span>
+                        </div>
+                    </td>
+                    <td class="item-name">${API.esc(shortItem)}</td>
+                    <td>${API.esc(API.fmtDate(log.ts))}</td>
+                    <td><span class="status-pill ${entry.pillClass}">${entry.status}</span></td>
+                </tr>
+            `;
+        }
+
+        /* ---------- Recent Activity (dashboard) ---------- */
+        function renderRecentActivity(activity) {
+            const body = document.getElementById('recentActivityBody');
+            const recent = (activity || []).slice(0, 5);
+            if (recent.length === 0) {
+                body.innerHTML = `<tr><td colspan="4" class="no-activity">No activity yet — borrow a book to get started!</td></tr>`;
+                return;
+            }
+            body.innerHTML = recent.map(buildRow).join('');
+        }
+
+        /* ---------- Full Activity Log with filtering ---------- */
+        const fullActivityBody = document.getElementById('fullActivityBody');
+        const filterChips = document.querySelectorAll('.filter-chip');
+        let currentFilter = 'all';
+
+        function renderFullActivity(filter) {
+            currentFilter = filter;
+            const activity = (DASH && DASH.activity) || [];
+            const filtered = filter === 'all'
+                ? activity
+                : activity.filter(log => mapLogEntry(log).type === filter);
+
+            if (filtered.length === 0) {
+                fullActivityBody.innerHTML = `<tr><td colspan="4" class="no-activity">No activity found for this filter.</td></tr>`;
+                return;
+            }
+            fullActivityBody.innerHTML = filtered.map(buildRow).join('');
+        }
+
+        filterChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                filterChips.forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                renderFullActivity(chip.dataset.filter);
+            });
+        });
+
+        /* ---------- Profile picture (localStorage, synced across pages) ---------- */
+        const PROFILE_PIC_KEY = 'stiProfilePicture';
+
+        function applyProfilePicture(dataUrl) {
+            const mainAvatarCircle = document.getElementById('mainAvatarCircle');
+            const sidebarAvatar = document.getElementById('sidebarAvatar');
+            const headerAvatarImg = document.getElementById('headerAvatarImg');
+            const headerAvatarFallback = document.getElementById('headerAvatarFallback');
+
+            if (dataUrl) {
+                mainAvatarCircle.innerHTML = `<img src="${dataUrl}" alt="Profile Picture">`;
+                sidebarAvatar.innerHTML = `<img src="${dataUrl}" alt="Profile Picture">`;
+                headerAvatarImg.src = dataUrl;
+                headerAvatarImg.style.display = 'inline-block';
+                headerAvatarFallback.style.display = 'none';
+            } else {
+                mainAvatarCircle.innerHTML = '👤';
+                sidebarAvatar.innerHTML = '🎓';
+                headerAvatarImg.style.display = 'none';
+                headerAvatarFallback.style.display = 'inline-block';
+            }
+        }
+
+        /* ---------- Render profile + stats from live data ---------- */
+        function renderProfile() {
+            const user = DASH.user;
+            const stats = DASH.stats;
+
+            document.getElementById('sidebarName').textContent = user.name;
+            document.getElementById('sidebarCourse').textContent = (user.course || '').replace(/^BS\s?/, '') || 'Student';
+            document.getElementById('profileName').textContent = user.name;
+            document.getElementById('profileId').textContent = `ID: ${user.studentNo}`;
+            document.getElementById('profileCourse').textContent = user.course;
+            document.getElementById('profileEmail').textContent = user.email;
+            document.getElementById('profileContact').textContent = user.contact || '—';
+
+            const statusEl = document.getElementById('profileStatus');
+            if (user.status === 'suspended') {
+                statusEl.textContent = '⛔ Suspended';
+                statusEl.style.background = '#fde8e8';
+                statusEl.style.color = '#c5221f';
+            } else {
+                statusEl.textContent = '✔ Active Member';
+            }
+
+            document.getElementById('statBorrowed').textContent = stats.borrowedTotal;
+            document.getElementById('statBorrowedSub').textContent =
+                `${stats.activeBorrows} active · ${stats.returnedTotal} returned`;
+
+            document.getElementById('statReservations').textContent = stats.reservationsActive;
+            document.getElementById('statReservationsSub').textContent =
+                stats.reservationsActive > 0 ? 'Awaiting pickup' : 'None right now';
+
+            document.getElementById('statFine').textContent = `₱${(stats.fine || 0).toFixed(2)}`;
+            const fineSub = document.getElementById('statFineSub');
+            if (stats.fine > 0) {
+                fineSub.textContent = 'Amount due';
+                fineSub.style.color = '#dc2626';
+            } else {
+                fineSub.textContent = 'All clear';
+                fineSub.style.color = '#0284c7';
+            }
+
+            renderRecentActivity(DASH.activity);
+            renderFullActivity(currentFilter);
+            applyProfilePicture(localStorage.getItem(PROFILE_PIC_KEY));
+        }
+
+        /* ---------- Edit Profile Modal ---------- */
+        const editProfileBtn = document.getElementById('editProfileBtn');
+        const editProfileModal = document.getElementById('editProfileModal');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const saveEditBtn = document.getElementById('saveEditBtn');
+        const profilePicInput = document.getElementById('profilePicInput');
+        const modalAvatarPreview = document.getElementById('modalAvatarPreview');
+
+        let pendingImageDataUrl = null;
+
+        function openEditModal() {
+            const current = localStorage.getItem(PROFILE_PIC_KEY);
+            pendingImageDataUrl = current || null;
+            modalAvatarPreview.innerHTML = current ? `<img src="${current}" alt="Preview">` : '👤';
+
+            document.getElementById('editName').value = DASH.user.name || '';
+            document.getElementById('editCourse').value = DASH.user.course || '';
+            document.getElementById('editContact').value = DASH.user.contact || '';
+
+            editProfileModal.classList.add('active');
+        }
+
+        function closeEditModal() {
+            editProfileModal.classList.remove('active');
+            profilePicInput.value = '';
+        }
+
+        editProfileBtn.addEventListener('click', openEditModal);
+        cancelEditBtn.addEventListener('click', closeEditModal);
+
+        editProfileModal.addEventListener('click', (e) => {
+            if (e.target === editProfileModal) closeEditModal();
+        });
+
+        profilePicInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                alert('Please select a valid image file.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                pendingImageDataUrl = event.target.result;
+                modalAvatarPreview.innerHTML = `<img src="${pendingImageDataUrl}" alt="Preview">`;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        saveEditBtn.addEventListener('click', async () => {
+            const name = document.getElementById('editName').value.trim();
+            const course = document.getElementById('editCourse').value.trim();
+            const contact = document.getElementById('editContact').value.trim();
+
+            if (!name) {
+                alert('Please enter your name.');
+                return;
+            }
+
+            saveEditBtn.disabled = true;
+            try {
+                await API.put('/api/profile', { name, course, contact });
+
+                if (pendingImageDataUrl) {
+                    localStorage.setItem(PROFILE_PIC_KEY, pendingImageDataUrl);
+                } else {
+                    localStorage.removeItem(PROFILE_PIC_KEY);
+                }
+
+                await loadPage();
+                closeEditModal();
+                alert('Profile updated successfully!');
+            } catch (err) {
+                API.alertError(err);
+            } finally {
+                saveEditBtn.disabled = false;
+            }
+        });
+
+        /* ---------- Load ---------- */
+        async function loadPage() {
+            DASH = await API.get('/api/student/dashboard');
+            renderProfile();
+        }
+
+        (async function init() {
+            const me = await API.requireRole('student');
+            if (!me) return;
+            API.initHeader();
+            try {
+                await loadPage();
+            } catch (e) {
+                API.alertError(e);
+            }
+        })();
+    </script>
+
+</body>
+</html>

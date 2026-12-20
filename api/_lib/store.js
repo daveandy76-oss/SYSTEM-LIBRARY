@@ -1,0 +1,304 @@
+'use strict';
+/* =========================================================
+   Storage adapter
+
+   Priority:
+     1. Cloud KV (Upstash Redis / Vercel KV REST API) when the
+        env vars are present — this is what makes the deployed
+        site on Vercel share data between admin and students.
+     2. Local JSON file (data/db.json) — used by `npm run dev`
+        and as a safe fallback anywhere else.
+
+   The whole library document lives under one key so reads and
+   writes stay simple and consistent for a school-scale system.
+   ========================================================= */
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { buildSeed } = require('./seed');
+
+const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+const USE_KV = Boolean(REDIS_URL && REDIS_TOKEN);
+
+const KV_DB_KEY = 'sti-library:db:v1';
+const KV_SESSIONS_KEY = 'sti-library:sessions:v1';
+const FILE_PATH = path.join(process.cwd(), 'data', 'db.json');
+
+/* ---------------- KV (cloud) ---------------- */
+async function kv(cmd, args) {
+    const response = await fetch(REDIS_URL, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${REDIS_TOKEN}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify([cmd, ...args])
+    });
+    if (!response.ok) {
+        throw new Error(`KV ${cmd} failed with status ${response.status}`);
+    }
+    const data = await response.json();
+    if (data.error) throw new Error(`KV error: ${data.error}`);
+    return data.result;
+}
+
+async function kvGet(key) {
+    const raw = await kv('GET', [key]);
+    return raw ? JSON.parse(raw) : null;
+}
+
+async function kvSet(key, value) {
+    await kv('SET', [key, JSON.stringify(value)]);
+}
+
+/* ---------------- File (local fallback) ---------------- */
+async function fileReadDoc() {
+    try {
+        const raw = fs.readFileSync(FILE_PATH, 'utf8');
+        const doc = JSON.parse(raw);
+        return (doc && typeof doc === 'object') ? doc : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+async function fileWriteDoc(doc) {
+    try {
+        fs.mkdirSync(path.dirname(FILE_PATH), { recursive: true });
+        const tmp = FILE_PATH + '.tmp';
+        fs.writeFileSync(tmp, JSON.stringify(doc, null, 2));
+        fs.renameSync(tmp, FILE_PATH);
+    } catch (err) {
+        // Read-only filesystem (e.g. Vercel without a database configured).
+        // Warn once so it's obvious why state isn't persisting.
+        if (!fileWriteDoc._warned) {
+            fileWriteDoc._warned = true;
+            console.warn(
+                '[sti-library] Could not write data/db.json (' + err.code + '). ' +
+                'Configure UPSTASH_REDIS_REST_URL/TOKEN (or KV_REST_API_URL/TOKEN) ' +
+                'for persistent storage. The API keeps working, but state will reset.'
+            );
+        }
+    }
+}
+
+/* ---------------- Public API ---------------- */
+
+let seeded = false;
+
+async function loadDB() {
+    if (USE_KV) {
+        let db = await kvGet(KV_DB_KEY);
+        if (!db || !db.books) {
+            db = buildSeed();
+            await kvSet(KV_DB_KEY, db);
+        }
+        return db;
+    }
+
+    let doc = await fileReadDoc();
+    if (!doc || !doc.db || !doc.db.books) {
+        doc = { db: buildSeed(), sessions: {} };
+        await fileWriteDoc(doc);
+    }
+    return doc.db;
+}
+
+async function saveDB(db) {
+    if (USE_KV) {
+        await kvSet(KV_DB_KEY, db);
+        return;
+    }
+    const doc = (await fileReadDoc()) || {};
+    doc.db = db;
+    if (!doc.sessions) doc.sessions = {};
+    await fileWriteDoc(doc);
+}
+
+/* Mutate + persist in one shot. */
+async function updateDB(mutator) {
+    const db = await loadDB();
+    const result = await mutator(db);
+    await saveDB(db);
+    return result;
+}
+
+/* ---------------- Sessions ---------------- */
+
+async function loadSessions() {
+    if (USE_KV) {
+        return (await kvGet(KV_SESSIONS_KEY)) || {};
+    }
+    const doc = await fileReadDoc();
+    return (doc && doc.sessions) || {};
+}
+
+async function saveSessions(sessions) {
+    if (USE_KV) {
+        await kvSet(KV_SESSIONS_KEY, sessions);
+        return;
+    }
+    const doc = (await fileReadDoc()) || {};
+    doc.sessions = sessions;
+    if (!doc.db) doc.db = buildSeed();
+    await fileWriteDoc(doc);
+}
+
+async function createSession(session) {
+    const token = crypto.randomBytes(24).toString('hex');
+    const sessions = await loadSessions();
+    sessions[token] = Object.assign({ createdAt: new Date().toISOString() }, session);
+    await saveSessions(sessions);
+    return token;
+}
+
+async function getSession(token) {
+    if (!token) return null;
+    const sessions = await loadSessions();
+    const session = sessions[token];
+    if (!session) return null;
+    // Expire after 30 days
+    const created = new Date(session.createdAt || 0).getTime();
+    if (Date.now() - created > 30 * 24 * 60 * 60 * 1000) {
+        delete sessions[token];
+        await saveSessions(sessions);
+        return null;
+    }
+    return session;
+}
+
+async function destroySession(token) {
+    if (!token) return;
+    const sessions = await loadSessions();
+    delete sessions[token];
+    await saveSessions(sessions);
+}
+
+/* ---------------- Domain helpers ---------------- */
+
+function nextId(db, prefix) {
+    db.meta = db.meta || { seq: 0 };
+    db.meta.seq = (db.meta.seq || 0) + 1;
+    return prefix + db.meta.seq;
+}
+
+function getBook(db, isbn) {
+    return db.books.find(b => b.isbn === isbn);
+}
+
+function getUser(db, id) {
+    return db.users.find(u => u.id === id);
+}
+
+/* Copies that are physically out: active loans, pending returns
+   and reservations already confirmed as "ready for pickup". */
+function copiesOut(db, isbn) {
+    const loans = db.borrowings.filter(b =>
+        b.isbn === isbn && (b.status === 'active' || b.status === 'pending_return')).length;
+    const holds = db.reservations.filter(r => r.isbn === isbn && r.status === 'ready').length;
+    return loans + holds;
+}
+
+function availableOf(db, book) {
+    const out = copiesOut(db, book.isbn);
+    return Math.max(0, (book.total || 0) - out);
+}
+
+/* Decorate a book with live counter + the viewing student's status. */
+function decorateBook(db, book, studentId) {
+    const available = availableOf(db, book);
+    const result = Object.assign({}, book, {
+        available,
+        out: copiesOut(db, book.isbn),
+        status: available > 0 ? 'avail' : 'unavail'
+    });
+
+    if (studentId) {
+        const mine = db.borrowings.filter(b => b.studentId === studentId && b.isbn === book.isbn);
+        if (mine.some(b => b.status === 'pending_return')) {
+            result.status = 'pending-return';
+        } else if (mine.some(b => b.status === 'active')) {
+            result.status = 'you-borrowed';
+        } else {
+            const res = db.reservations
+                .filter(r => r.studentId === studentId && r.isbn === book.isbn)
+                .sort((a, b2) => new Date(a.reservedOn) - new Date(b2.reservedOn))[0];
+            if (res) {
+                result.status = res.status === 'ready' ? 'ready-pickup' : 'in-queue';
+                result.myReservationId = res.id;
+            }
+        }
+        const myBorrowing = mine.find(b => b.status === 'active') || mine.find(b => b.status === 'pending_return');
+        if (myBorrowing) result.myBorrowingId = myBorrowing.id;
+    }
+
+    return result;
+}
+
+function isOverdue(borrowing, reference) {
+    const now = reference || new Date();
+    return new Date(borrowing.dueDate) < now;
+}
+
+function overdueDays(borrowing, reference) {
+    const now = reference || new Date();
+    const ms = now.getTime() - new Date(borrowing.dueDate).getTime();
+    return Math.max(0, Math.round(ms / (1000 * 60 * 60 * 24)));
+}
+
+function addLog(db, entry) {
+    db.logs.unshift(Object.assign({
+        id: nextId(db, 'l'),
+        ts: new Date().toISOString(),
+        studentId: null,
+        studentName: 'Library Admin',
+        isbn: null,
+        bookTitle: '—',
+        note: ''
+    }, entry));
+    // keep the log list bounded
+    if (db.logs.length > 500) db.logs.length = 500;
+}
+
+/* Queue positions for a book's waitlist (oldest first). */
+function queuePositionOf(db, reservation) {
+    const sameBook = db.reservations
+        .filter(r => r.isbn === reservation.isbn && r.status === 'requested')
+        .sort((a, b) => new Date(a.reservedOn) - new Date(b.reservedOn));
+    const idx = sameBook.findIndex(r => r.id === reservation.id);
+    return idx === -1 ? null : idx + 1;
+}
+
+/* Flag every loan that has crossed its due date (once) so the
+   admin Activity Log and dashboards stay truthful. Returns true
+   when the database changed. */
+function sweepOverdue(db) {
+    const now = new Date();
+    let changed = false;
+    for (const loan of db.borrowings) {
+        if (loan.status !== 'active' || loan.overdueLogged) continue;
+        if (new Date(loan.dueDate) >= now) continue;
+        loan.overdueLogged = true;
+        changed = true;
+        const user = getUser(db, loan.studentId);
+        const book = getBook(db, loan.isbn);
+        addLog(db, {
+            studentId: loan.studentId,
+            studentName: user ? user.name : 'Unknown student',
+            action: 'overdue',
+            isbn: loan.isbn,
+            bookTitle: book ? book.title : loan.isbn,
+            note: `${overdueDays(loan, now)} day(s) overdue`
+        });
+    }
+    return changed;
+}
+
+module.exports = {
+    USE_KV,
+    loadDB, saveDB, updateDB,
+    createSession, getSession, destroySession,
+    nextId, getBook, getUser, copiesOut, availableOf, decorateBook,
+    isOverdue, overdueDays, addLog, queuePositionOf, sweepOverdue
+};

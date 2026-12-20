@@ -1,0 +1,11 @@
+# Dependencies / tooling
+node_modules/
+.vercel/
+
+# Local development database (seeded automatically when missing)
+data/db.json
+data/db.json.tmp
+
+# Editor / OS noise
+.DS_Store
+*.log

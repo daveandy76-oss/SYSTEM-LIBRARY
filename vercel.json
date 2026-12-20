@@ -1,0 +1,35 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/LIBRARYSYSTEM.html", "destination": "/student/index.html" },
+    { "source": "/Catalog.html", "destination": "/student/catalog.html" },
+    { "source": "/BookDetails.html", "destination": "/student/book.html" },
+    { "source": "/MYBOOKSRESERVATION.html", "destination": "/student/my-books.html" },
+    { "source": "/STUDENTPROFILE.html", "destination": "/student/profile.html" },
+    { "source": "/SIGN-IN.html", "destination": "/student/login.html" },
+    { "source": "/SIGN-UP.html", "destination": "/admin/login.html" },
+    { "source": "/ADMINPANEL.html", "destination": "/admin/index.html" },
+    { "source": "/SEARCHRESULT.html", "destination": "/student/catalog.html" },
+    { "source": "/VIEWBORROW.html", "destination": "/student/my-books.html" },
+    { "source": "/RENEWBOOK.html", "destination": "/student/my-books.html" },
+    { "source": "/RETURNBOOK.html", "destination": "/student/my-books.html" },
+    { "source": "/RESERVEBOOK.html", "destination": "/student/my-books.html" },
+    { "source": "/RESERVEBOOK2.html", "destination": "/student/my-books.html" },
+    { "source": "/RESERVEBOOK3.html", "destination": "/student/my-books.html" },
+    { "source": "/VIEWBOOK.html", "destination": "/student/book.html" },
+    { "source": "/VIEWBOOK2.html", "destination": "/student/book.html" },
+    { "source": "/VIEWBOOK3.html", "destination": "/student/book.html" },
+    { "source": "/VIEWBOOK4.html", "destination": "/student/book.html" },
+    { "source": "/BOOKINFO.html", "destination": "/student/book.html" },
+    { "source": "/BOOKINFO2.html", "destination": "/student/book.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}

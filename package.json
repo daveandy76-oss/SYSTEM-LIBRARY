@@ -1,0 +1,17 @@
+{
+  "name": "sti-baliuag-library-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "STI Baliuag Main Library — full library system (student portal + admin panel) ready for Vercel.",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "start": "node scripts/dev-server.mjs",
+    "test": "node scripts/smoke-test.mjs && node scripts/interaction-test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}
