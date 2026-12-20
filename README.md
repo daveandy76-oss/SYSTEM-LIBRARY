@@ -66,10 +66,14 @@ node scripts/interaction-test.mjs   # clicks through real user flows
    the env vars are attached to your project automatically → **Redeploy**.
 
    Without them the site still runs, but data resets on every cold start
-   (fine for a quick demo, not for a real system).
+   (fine for a quick demo, not for a real system). Sign-in itself always
+   works — sessions are signed cookies that need no database.
 4. Optional env vars:
    - `LIBRARY_ADMIN_EMAIL` (default `library.admin@sti.edu.ph`)
    - `LIBRARY_ADMIN_PASSWORD` (default `admin123`)
+   - `SESSION_SECRET` (signing key for login sessions; defaults to the
+     admin password, then a built-in demo value — set your own random
+     string in production)
 
 Demo login credentials are provided separately by the developer — they are
 intentionally not published in this repository.
