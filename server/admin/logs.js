@@ -9,7 +9,7 @@ module.exports = async function handler(req, res) {
     if (!session) return;
 
     const db = await store.loadDB();
-    if (store.sweepOverdue(db)) await store.saveDB(db);
+    if (store.sweepOverdue(db)) await store.saveDBQuiet(db);
 
     const logs = db.logs.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts));
     return send(res, 200, { logs });

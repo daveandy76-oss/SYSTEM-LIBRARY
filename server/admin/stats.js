@@ -9,7 +9,7 @@ module.exports = async function handler(req, res) {
     if (!session) return;
 
     const db = await store.loadDB();
-    if (store.sweepOverdue(db)) await store.saveDB(db);
+    if (store.sweepOverdue(db)) await store.saveDBQuiet(db);
 
     const now = new Date();
     const activeLoans = db.borrowings.filter(b => b.status === 'active');

@@ -65,9 +65,12 @@ node scripts/interaction-test.mjs   # clicks through real user flows
    Easiest path: Vercel Marketplace → **Upstash Redis** → Create (free tier) →
    the env vars are attached to your project automatically → **Redeploy**.
 
-   Without them the site still runs, but data resets on every cold start
-   (fine for a quick demo, not for a real system). Sign-in itself always
-   works — sessions are signed cookies that need no database.
+   Without them the site runs in **read-only demo mode**: browsing and
+   sign-in work (sessions are signed cookies that need no database), but
+   every change — borrowing, renewing, posting announcements — returns a
+   clear "Not saved: … no writable database" error instead of silently
+   pretending it worked. Connecting the database (step 3) turns the
+   system fully live.
 4. Optional env vars:
    - `LIBRARY_ADMIN_EMAIL` (default `library.admin@sti.edu.ph`)
    - `LIBRARY_ADMIN_PASSWORD` (default `admin123`)

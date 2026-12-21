@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
     if (!session) return;
 
     const db = await store.loadDB();
-    if (store.sweepOverdue(db)) await store.saveDB(db);
+    if (store.sweepOverdue(db)) await store.saveDBQuiet(db);
 
     const user = store.getUser(db, session.userId);
     if (!user) return fail(res, 404, 'Account not found.');
