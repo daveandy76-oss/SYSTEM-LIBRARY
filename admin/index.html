@@ -983,6 +983,11 @@
                                 <span>Edit Book Copies</span>
                                 <span class="action-icon-box">📚</span>
                             </button>
+
+                            <button class="btn-action-secondary" onclick="resetAllData();">
+                                <span>Reset All Data</span>
+                                <span class="action-icon-box">🧹</span>
+                            </button>
                         </div>
                     </div>
 
@@ -2165,6 +2170,21 @@
                 API.alertError(e);
             }
         })();
+
+        /* Quick Actions → Reset All Data: restore the fresh demo state via
+           the admin-only endpoint. Double confirm because it is destructive:
+           it wipes every borrow, reservation and activity log testers made. */
+        async function resetAllData() {
+            if (!window.confirm('Reset EVERYTHING back to the fresh demo state?\n\n• Borrows, reservations and activity logs will be cleared\n• Books, copies, students and announcements restored to defaults\n\nThis cannot be undone.')) return;
+            if (!window.confirm('Last check: this wipes ALL activity your testers created. Really reset?')) return;
+            try {
+                const r = await API.post('/api/admin/reset', {});
+                window.alert('Demo data reset ✅ — ' + r.books + ' books, ' + r.students + ' students, all activity cleared.');
+                window.location.reload();
+            } catch (e) {
+                API.alertError(e);
+            }
+        }
     </script>
 
 </body>

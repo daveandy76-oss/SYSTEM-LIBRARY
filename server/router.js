@@ -34,6 +34,7 @@ const ROUTES = {
     'admin/users': { handler: require('./admin/users') },
     'admin/users/*': { handler: require('./admin/users/[id]'), param: 'id' },
     'admin/issue': { handler: require('./admin/issue') },
+    'admin/reset': { handler: require('./admin/reset') },
 
     'profile': { handler: require('./profile') }
 };

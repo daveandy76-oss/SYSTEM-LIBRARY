@@ -165,5 +165,24 @@ const adminCookie = await login('admin');
     }
 }
 
+/* ---------- 4. Admin resets everything back to the demo state ---------- */
+{
+    const res = await fetch(`${BASE}/api/admin/reset`, {
+        method: 'POST', headers: { cookie: adminCookie }
+    });
+    const data = await res.json();
+    check('admin reset endpoint succeeds', res.status === 200 && data.ok === true, JSON.stringify(data));
+
+    const books = await (await fetch(`${BASE}/api/books`)).json();
+    check('reset restores all50 books with copies',
+        books.books.length === 50 && books.books.every(b => (b.total || 0) > 0),
+        `books=${books.books.length}`);
+
+    const logs = await (await fetch(`${BASE}/api/admin/logs`, { headers: { cookie: adminCookie } })).json();
+    check('reset clears activity logs',
+        Array.isArray(logs.logs) && logs.logs.length === 0,
+        `logs=${logs.logs && logs.logs.length}`);
+}
+
 console.log(failed === 0 ? '\nAll interactions passed.' : `\n${failed} interaction(s) failed.`);
 process.exit(failed === 0 ? 0 : 1);
