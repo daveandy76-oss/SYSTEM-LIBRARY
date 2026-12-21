@@ -674,7 +674,6 @@
                                 <h3>${API.esc(book.title)} <a href="book.html?isbn=${encodeURIComponent(book.isbn)}" class="view-details-link">View Details</a></h3>
                                 <p class="author">by ${API.esc(book.author)}</p>
                                 <span class="due-badge ${badgeClass}">${badgeText}</span>
-                                <span class="counter-inline">${book.available}/${book.total} on shelf</span>
                                 ${entry.renewCount ? `<p class="status-note">Renewed ${entry.renewCount}× · max 3</p>` : ''}
                             </div>
                         </div>
