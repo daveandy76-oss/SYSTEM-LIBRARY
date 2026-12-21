@@ -1,5 +1,7 @@
 'use strict';
-/* POST /api/student/borrow — { isbn, action: 'borrow' | 'reserve', days } */
+/* POST /api/student/borrow — { isbn, action: 'reserve' }
+   Reserve-first flow: a student places a reservation and the admin
+   confirms it into a loan (confirm-reserve → confirm-pickup). */
 const store = require('../_lib/store');
 const { send, fail, readBody, requireRole, fmtDate, addDays } = require('../_lib/util');
 
@@ -27,29 +29,7 @@ module.exports = async function handler(req, res) {
     const alreadyReserved = db.reservations.some(r => r.studentId === user.id && r.isbn === isbn);
 
     if (action === 'borrow') {
-        if (alreadyLoan) return fail(res, 409, 'You already have this book.');
-        if (alreadyReserved) return fail(res, 409, 'You already have a reservation for this book.');
-        if (store.availableOf(db, book) <= 0) return fail(res, 409, 'No copies available right now.');
-
-        const due = addDays(new Date(), days);
-        db.borrowings.push({
-            id: store.nextId(db, 'b'),
-            studentId: user.id,
-            isbn,
-            borrowedOn: new Date().toISOString(),
-            dueDate: due.toISOString(),
-            renewCount: 0,
-            status: 'active',
-            returnedOn: null,
-            overdueLogged: false
-        });
-        store.addLog(db, {
-            studentId: user.id, studentName: user.name,
-            action: 'borrowed', isbn, bookTitle: book.title,
-            note: `Due ${fmtDate(due)}`
-        });
-        await store.saveDB(db);
-        return send(res, 201, { ok: true, dueDate: due.toISOString(), dueDateText: fmtDate(due) });
+        return fail(res, 400, 'Direct borrowing is disabled — use Reserve Now; the librarian confirms your reservation into a loan.');
     }
 
     if (action === 'reserve') {

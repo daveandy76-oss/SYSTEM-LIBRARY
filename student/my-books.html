@@ -777,9 +777,6 @@
                     ? `<span class="status-badge status-ready">🌟 Ready for Pickup</span>`
                     : `<span class="status-badge status-queue">Waiting for Admin${entry.queuePosition ? ` (#${entry.queuePosition})` : ''}</span>`;
 
-                const pickupButton = isReady
-                    ? `<button class="btn-confirm-pickup" data-id="${entry.id}" data-title="${API.esc(book.title)}">✅ Confirm Pickup</button>`
-                    : '';
 
                 return `
                     <div class="${cardClass}">
@@ -802,7 +799,6 @@
                             <span class="info-value">${book.available} of ${book.total}</span>
                         </div>
 
-                        ${pickupButton}
                         <button class="btn-cancel" data-id="${entry.id}" data-title="${API.esc(book.title)}">Cancel Reservation</button>
                     </div>
                 `;
@@ -823,20 +819,6 @@
                 } catch (err) { API.alertError(err); }
             }
 
-            if (e.target.classList.contains('btn-confirm-pickup')) {
-                const input = prompt(`Thank you for picking "${title}" up! How many days will you borrow it? (Max: 14 days)`);
-                if (input === null) return;
-                const days = parseInt(input, 10);
-                if (isNaN(days) || days < 1 || days > 14) {
-                    alert('Invalid input. Please enter a number between 1 and 14 days.');
-                    return;
-                }
-                try {
-                    await API.post(`/api/student/reservations/${id}`, { action: 'pickup', days });
-                    alert(`"${title}" has been added to your Current Borrowings.`);
-                    await loadPage();
-                } catch (err) { API.alertError(err); }
-            }
         });
 
         /* ---------- Load ---------- */

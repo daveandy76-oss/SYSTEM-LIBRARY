@@ -84,19 +84,47 @@ const ADMIN_COOKIE = await login('admin');
 
 /* Fresh seed starts with zero usage, but several page checks assert on
    real rendered data — so give the demo student one active loan first.
+   The student flow is reserve-first, so walk the reservation through
+   both admin confirmations (confirm-reserve → confirm-borrowed).
    Idempotent: skips when an active loan already exists. */
 {
+    const CLEAN = '978-0132350884';
     const dash = await (await fetch(`${BASE}/api/student/dashboard`, {
         headers: { cookie: STUDENT_COOKIE }
     })).json();
     const hasActive = (dash.borrowings || []).some(b => b.status === 'active');
     if (!hasActive) {
-        const r = await fetch(`${BASE}/api/student/borrow`, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json', cookie: STUDENT_COOKIE },
-            body: JSON.stringify({ isbn: '978-0132350884' })
-        });
-        if (!r.ok) throw new Error(`setup borrow failed: ${r.status} ${await r.text()}`);
+        const hasReservation = (dash.reservations || []).some(r =>
+            r.isbn === CLEAN || (r.book && r.book.isbn === CLEAN));
+        if (!hasReservation) {
+            const r = await fetch(`${BASE}/api/student/borrow`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json', cookie: STUDENT_COOKIE },
+                body: JSON.stringify({ isbn: CLEAN, action: 'reserve' })
+            });
+            if (!r.ok) throw new Error(`setup reserve failed: ${r.status} ${await r.text()}`);
+        }
+        const adminAct = async (action, wantStatus) => {
+            const tx = await (await fetch(`${BASE}/api/admin/transactions`, {
+                headers: { cookie: ADMIN_COOKIE }
+            })).json();
+            const row = (tx.transactions || []).find(t => t.isbn === CLEAN && t.status === wantStatus);
+            if (!row) return;
+            const res = await fetch(`${BASE}/api/admin/transactions/${row.id}`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json', cookie: ADMIN_COOKIE },
+                body: JSON.stringify({ action })
+            });
+            if (!res.ok) throw new Error(`setup ${action} failed: ${res.status} ${await res.text()}`);
+        };
+        await adminAct('confirm-reserve', 'pending_reserve');
+        await adminAct('confirm-pickup', 'pending_pickup');
+        const after = await (await fetch(`${BASE}/api/student/dashboard`, {
+            headers: { cookie: STUDENT_COOKIE }
+        })).json();
+        if (!(after.borrowings || []).some(b => b.isbn === CLEAN && b.status === 'active')) {
+            throw new Error('setup: loan was not created by the admin confirmations');
+        }
     }
 }
 
