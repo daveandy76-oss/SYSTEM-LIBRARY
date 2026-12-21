@@ -68,12 +68,15 @@ async function fileReadDoc() {
     }
 }
 
+/* Returns null on success, or the write Error (never throws) so
+   callers can decide whether persistence is critical. */
 async function fileWriteDoc(doc) {
     try {
         fs.mkdirSync(path.dirname(FILE_PATH), { recursive: true });
         const tmp = FILE_PATH + '.tmp';
         fs.writeFileSync(tmp, JSON.stringify(doc, null, 2));
         fs.renameSync(tmp, FILE_PATH);
+        return null;
     } catch (err) {
         // Read-only filesystem (e.g. Vercel without a database configured).
         // Warn once so it's obvious why state isn't persisting.
@@ -82,9 +85,10 @@ async function fileWriteDoc(doc) {
             console.warn(
                 '[sti-library] Could not write data/db.json (' + err.code + '). ' +
                 'Configure UPSTASH_REDIS_REST_URL/TOKEN (or KV_REST_API_URL/TOKEN) ' +
-                'for persistent storage. The API keeps working, but state will reset.'
+                'for persistent storage. Writes will report an error to the client.'
             );
         }
+        return err;
     }
 }
 
@@ -108,15 +112,39 @@ async function loadDB() {
     return doc.db;
 }
 
+const NO_DB_MESSAGE = 'Not saved: this deployment has no writable database. ' +
+    'Add Upstash Redis from the Vercel Marketplace and redeploy (see README).';
+
+/* Persist the library document. Throws a clear, user-facing error
+   when storage is unavailable — a silent no-op would show a fake
+   "success" alert while the change evaporates on the next request. */
 async function saveDB(db) {
     if (USE_KV) {
-        await kvSet(KV_DB_KEY, db);
+        try {
+            await kvSet(KV_DB_KEY, db);
+        } catch (err) {
+            throw new Error('Could not reach the database (' +
+                (err && err.message ? err.message : 'network error') +
+                '). Check UPSTASH_REDIS_REST_URL/TOKEN and redeploy.');
+        }
         return;
     }
     const doc = (await fileReadDoc()) || {};
     doc.db = db;
     if (!doc.sessions) doc.sessions = {};
-    await fileWriteDoc(doc);
+    const writeErr = await fileWriteDoc(doc);
+    if (writeErr) throw new Error(NO_DB_MESSAGE);
+}
+
+/* Best-effort save for advisory background writes (the overdue
+   sweep): never let a read endpoint fail just because the sweep
+   couldn't be recorded. */
+async function saveDBQuiet(db) {
+    try {
+        await saveDB(db);
+    } catch (err) {
+        /* ignore — sweep will retry on the next read */
+    }
 }
 
 /* Mutate + persist in one shot. */
@@ -311,7 +339,7 @@ function sweepOverdue(db) {
 
 module.exports = {
     USE_KV,
-    loadDB, saveDB, updateDB,
+    loadDB, saveDB, saveDBQuiet, updateDB,
     createSession, getSession, destroySession,
     nextId, getBook, getUser, copiesOut, availableOf, decorateBook,
     isOverdue, overdueDays, addLog, queuePositionOf, sweepOverdue

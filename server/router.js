@@ -3,10 +3,11 @@
    Internal API router
 
    The whole /api surface is served by ONE Vercel serverless
-   function (api/[...slug].js) because the Hobby plan limits a
-   deployment to 12 functions. This router maps the path
-   segments to the individual handler modules — all requires
-   are static so the bundler can trace them.
+   function (api/handler.js, reached via the vercel.json /api
+   rewrite funnel) because the Hobby plan limits a deployment to
+   12 functions. This router maps the path segments to the
+   individual handler modules — all requires are static so the
+   bundler can trace them.
    ========================================================= */
 const { send } = require('./_lib/util');
 
@@ -37,6 +38,18 @@ const ROUTES = {
     'profile': { handler: require('./profile') }
 };
 
+/* Turn handler failures into JSON instead of an opaque platform
+   500 — storage errors carry an actionable message the UI shows
+   in its alert. */
+function sendError(res, err) {
+    if (res.headersSent) {
+        if (!res.writableEnded) { try { res.end(); } catch (e) { /* already done */ } }
+        return;
+    }
+    const message = err && err.message ? err.message : 'Internal server error.';
+    send(res, 500, { error: message });
+}
+
 /* segments: decoded path parts after /api/ (e.g. ['books','978-0132350884']) */
 function dispatch(segments, req, res) {
     const key = segments.join('/');
@@ -54,7 +67,15 @@ function dispatch(segments, req, res) {
         req.query[route.param] = segments[segments.length - 1];
     }
 
-    return route.handler(req, res);
+    try {
+        const result = route.handler(req, res);
+        if (result && typeof result.then === 'function') {
+            return result.catch(err => sendError(res, err));
+        }
+        return result;
+    } catch (err) {
+        return sendError(res, err);
+    }
 }
 
 module.exports = { dispatch, ROUTES };

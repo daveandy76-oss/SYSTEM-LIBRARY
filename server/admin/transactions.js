@@ -10,7 +10,7 @@ module.exports = async function handler(req, res) {
     if (!session) return;
 
     const db = await store.loadDB();
-    if (store.sweepOverdue(db)) await store.saveDB(db);
+    if (store.sweepOverdue(db)) await store.saveDBQuiet(db);
 
     return send(res, 200, { transactions: buildTransactions(db) });
 };
