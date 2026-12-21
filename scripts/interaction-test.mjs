@@ -15,7 +15,7 @@ async function login(role) {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(role === 'student'
-            ? { role: 'student', email: 'juan.delacruz', password: 'x' }
+            ? { role: 'student', email: 'student1', password: 'x' }
             : { role: 'admin', email: 'library.admin', password: 'admin123' })
     });
     const setCookie = res.headers.get('set-cookie') || '';

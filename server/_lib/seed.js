@@ -1,7 +1,8 @@
 'use strict';
 /* =========================================================
    Seed data — runs once when the database is empty.
-   Mirrors the original demo catalog, with real copy counters.
+   Fresh install: full catalog, five demo students, zero usage —
+   every book available, no loans, no reservations, no activity logs.
    ========================================================= */
 
 const BOOKS = [
@@ -151,99 +152,237 @@ const BOOKS = [
         year: 2008, publisher: 'Little, Brown and Company', pages: 309, language: 'English',
         image: '/assets/TheStoryofSuccess.jpg', total: 3,
         description: "Gladwell examines the hidden factors behind extraordinary success, from the '10,000-hour rule' to cultural legacy and timing."
+    },
+    // ===== THE LIBRARY'S OWN 30 TITLES — copy counts intentionally left at 0
+    // (the admin sets Total Copies later via the catalog management panel) =====
+    {
+        isbn: '978-1-06022533-6', title: 'Anak ng Lupa',
+        author: 'Domingo G. Landicho', category: 'fil', genre: 'Filipino',
+        year: 1995, publisher: '-', pages: null, language: 'Filipino',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A work by acclaimed Filipino poet Domingo G. Landicho that reflects on land, roots, and the deep ties between people and their homeland.'
+    },
+    {
+        isbn: '978-0-86117644-1', title: 'Kaizen: The Japanese Method for Transforming Habits One Small Step at a Time',
+        author: 'Sarah Harvey', category: 'busin', genre: 'Business',
+        year: null, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A practical guide to kaizen, the Japanese practice of continuous improvement, showing how tiny consistent steps build lasting habits at work and at home.'
+    },
+    {
+        isbn: '978-5-68821479-6', title: 'Entrepreneurial Mind',
+        author: 'Ferdinand C. Paurom, Frederick U. Ybanez', category: 'busin', genre: 'Business',
+        year: 2021, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A textbook on the entrepreneurial mindset covering opportunity recognition, business planning, and the attitudes that turn ideas into viable ventures.'
+    },
+    {
+        isbn: '978-6-37174395-1', title: 'Rizal Without the Overcoat',
+        author: 'Ambeth R. Ocampo', category: 'general', genre: 'General Education',
+        year: 2008, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: "Ambeth Ocampo's acclaimed essay collection strips away the myths around Jose Rizal to present the national hero as a relatable, flesh-and-blood person."
+    },
+    {
+        isbn: '978-5-71881462-0', title: 'Principles and Ethics of Tour Guiding',
+        author: 'Zenaida Lansangan-Cruz, Ph.D.', category: 'busin', genre: 'Tourism',
+        year: 2008, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A guide for aspiring tour coaches on professional principles, ethics, and best practices in leading cultural and ecological tours in the Philippines.'
+    },
+    {
+        isbn: '978-8-13136527-4', title: 'GEMS: Readings in Philippine Literature',
+        author: 'Rodolfo C. Perez', category: 'lit', genre: 'Literature',
+        year: 2015, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'An anthology of Philippine literary works in English - stories, poems, and essays - selected to showcase the richness of Filipino writing.'
+    },
+    {
+        isbn: '978-2-55752945-6', title: 'General Psychology',
+        author: 'Victoria F. Ho, Bernadette B. Enriquez, Ana Liza G. Taberdo, Corazon S. Bernardo, Eloisa S. San Diego, Natividad Ludwig I. Ople',
+        category: 'psy', genre: 'Psychology & Philosophy',
+        year: 2013, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A college-level introduction to psychology covering the brain, learning, memory, personality, and abnormal behavior, written for Filipino students.'
+    },
+    {
+        isbn: '978-3-18297530-4', title: 'The Handbook for Media Handling',
+        author: 'John Clare', category: 'busin', genre: 'Business',
+        year: null, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A practical manual for managing press and public relations, from preparing messages and handling interviews to communicating confidently under scrutiny.'
+    },
+    {
+        isbn: '978-3-01988372-7', title: 'Handbook on Obligations and Contracts for Commerce Students',
+        author: 'Jose N. Nolledo, updated by Mercedita S. Nolledo', category: 'law', genre: 'Law',
+        year: 2004, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A commerce-focused primer on the Philippine law of obligations and contracts, explaining obligations, contracts, and remedies in plain language.'
+    },
+    {
+        isbn: '978-5-93208738-1', title: 'Logic for Filipinos',
+        author: 'Prisciliano T. Bauzon', category: 'general', genre: 'Logic',
+        year: null, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'An introduction to logic tailored for Filipino students, covering argument analysis, fallacies, and clear reasoning with locally relatable examples.'
+    },
+    {
+        isbn: '978-6-19151761-9', title: 'Study and Thinking Skills',
+        author: 'Evelyn L. Sebastian, Ma. Perpetua Arcilla-Serapio', category: 'edu', genre: 'Education',
+        year: 2014, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A workbook-style guide that builds effective study habits, reading comprehension, and critical thinking skills for college success.'
+    },
+    {
+        isbn: '978-0-07065371-9', title: 'Business Feasibility Study: A Writing Experience',
+        author: 'Prof. Angelita Ong Camilar-Serrano, Prof. Arthur Sta. Maria Alvarez, Prof. Bernard Masangkay',
+        category: 'busin', genre: 'Business',
+        year: null, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A hands-on guide to writing business feasibility studies, walking students through market analysis, technical planning, and financial appraisal.'
+    },
+    {
+        isbn: '978-7-73724764-9', title: 'Practical Research 1',
+        author: 'Mario H. Maranan, Janica Bea B. Ayad, David Maricar D. Maranan, Antonieta G. Zoleta',
+        category: 'edu', genre: 'Education',
+        year: 2023, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A senior-high-school research text that teaches qualitative research from choosing a topic to writing chapters, with activities and examples.'
+    },
+    {
+        isbn: '978-1-08856758-6', title: 'Business Writing',
+        author: 'J. Harold Janis, Edward J. Kilduff, Howard R. Dressner', category: 'busin', genre: 'Business',
+        year: null, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A classic reference on business correspondence: form and style, application letters, reports, and a review of grammar, usage, and punctuation.'
+    },
+    {
+        isbn: '978-2-17373912-3', title: 'Kahayag ng Diyos Tungkol sa Impiyerno',
+        author: 'Mary K. Baxter', category: 'fil', genre: 'Filipino',
+        year: null, publisher: '-', pages: null, language: 'Filipino',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'Isang salin ng aklat ni Mary K. Baxter tungkol sa pangitain tungkol sa impiyerno, isinulat bilang babala at anyaya ng pananalig. Subtitle: Kulang na ang panahon!'
+    },
+    {
+        isbn: '978-3-92615958-8', title: 'Risk Management as Applied to Safety, Security and Sanitation',
+        author: 'Jovid Maricar D. Maranan, Mario H. Maranan, Cristina O. Nazareno-Caluza, Gina Marie Cabuhal',
+        category: 'busin', genre: 'Business',
+        year: 2021, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A revised-edition textbook on identifying and managing risks in safety, security, and sanitation, practical for hospitality and business students.'
+    },
+    {
+        isbn: '978-6-04221211-3', title: 'World Literature',
+        author: 'Rustico M. Agcaoili Jr., Rizelyn M. Marantan', category: 'lit', genre: 'Literature',
+        year: null, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A survey of world literary masterpieces from ancient to modern times, with readings and analyses by Filipino scholars.'
+    },
+    {
+        isbn: '978-2-76589593-0', title: 'Applied Auditing',
+        author: 'Ma. Elenta Balatbat Cabrera', category: 'busin', genre: 'Business',
+        year: 2014, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'An auditing textbook based on PSQC, PSAEs, PSAs, and PAS, with illustrative audit problems for accountancy students.'
+    },
+    {
+        isbn: '978-5-19978334-7', title: 'Reading into Writing 1',
+        author: 'Concepcion D. Dadufalza', category: 'lit', genre: 'Literature',
+        year: 1992, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A handbook-workbook for college freshman English that links reading comprehension with clear, confident writing.'
+    },
+    {
+        isbn: '978-5-45488928-9', title: 'Understanding Literary Arts & Appreciating Literatures of the World',
+        author: 'Suzette F. Valdez, Debbie F. Dianco', category: 'lit', genre: 'Literature',
+        year: null, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'An anthology-based text for appreciating literary arts and world literatures, guiding students through close reading and interpretation.'
+    },
+    {
+        isbn: '978-9-58979288-9', title: 'Buying and Selling Real Estate in the Philippines, R.A. No. 9646 and Real Estate Practice',
+        author: 'Ramon L. Miraflores, Jr.', category: 'law', genre: 'Law',
+        year: 2011, publisher: 'REX Book Store', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: "A practitioner's guide to Philippine real estate law under R.A. 9646: licensing, contracts, and the practice of buying and selling property."
+    },
+    {
+        isbn: '978-4-69263024-0', title: 'College Algebra',
+        author: 'Rex T. Moda', category: 'general', genre: 'Mathematics',
+        year: null, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A college algebra text covering equations, functions, graphs, and problem-solving techniques for students refreshing their math foundations.'
+    },
+    {
+        isbn: '978-3-95978622-5', title: 'Introduction to Philosophy Through the Philosophy of Man',
+        author: 'Montemayor', category: 'psy', genre: 'Psychology & Philosophy',
+        year: 1995, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A revised-edition introduction to philosophy that explores fundamental questions about human nature, knowledge, and values.'
+    },
+    {
+        isbn: '978-3-95909283-8', title: 'Sining ng Pakikipagtalastasan Pangkolehiyo',
+        author: 'Felisa Principe Mercene, Zenaida Sunga de Leon, William Gonzales Cabaysa',
+        category: 'fil', genre: 'Filipino',
+        year: null, publisher: '-', pages: null, language: 'Filipino',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'Binagong edisyon ng aklat tungkol sa sining ng pakikipagtalastasan sa kolehiyo: retorika, pananalita, at epektibong komunikasyon.'
+    },
+    {
+        isbn: '978-9-76354225-5', title: 'PHP with MySQL: A Web Programming Language',
+        author: 'Marmelo V. Abante, Marissa G. Chua, Jake R. Pomperada, Kevin M. San Jose',
+        category: 'tech', genre: 'Technology',
+        year: 2015, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A hands-on textbook for building dynamic websites with PHP and MySQL, from basic syntax to database-driven applications.'
+    },
+    {
+        isbn: '978-2-54902767-0', title: 'Physical Education 2 for College',
+        author: 'Doris D. Tulio', category: 'edu', genre: 'Education',
+        year: null, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A college PE2 text covering individual and team sports, fitness routines, and the principles of lifelong physical activity.'
+    },
+    {
+        isbn: '978-6-93765922-1', title: 'The Law on Obligations and Contracts',
+        author: 'Hector S. De Leon', category: 'law', genre: 'Law',
+        year: 2003, publisher: 'REX Book Store', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A classic Philippine law treatise on obligations and contracts, widely used by law and commerce students for its clear explanations.'
+    },
+    {
+        isbn: '978-9-99059113-2', title: 'The Cartoons That Came to Life',
+        author: 'Tom Ellenden, illustrated by Phil Corbett', category: 'lit', genre: 'Literature',
+        year: null, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A playful childrens story about cartoon characters Arley and Tapper who leap off the page into real adventures.'
+    },
+    {
+        isbn: '978-7-87960592-5', title: 'The Iron Giant',
+        author: 'Ted Hughes', category: 'lit', genre: 'Literature',
+        year: null, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: "Ted Hughes's beloved children's classic about a giant metal robot and the boy who befriends him - a story of courage, friendship, and sacrifice."
+    },
+    {
+        isbn: '978-6-97724274-2', title: 'How We Read: A Graphic Guide to Literacy',
+        author: '-', category: 'edu', genre: 'Education',
+        year: null, publisher: '-', pages: null, language: 'English',
+        image: '/assets/book-placeholder.jpg', total: 0,
+        description: 'A graphic guide that explores how reading and literacy work - the science, history, and social impact of the written word - in an accessible comic format.'
     }
 ];
 
 const STUDENTS = [
-    { id: 'u1', studentNo: '2023-0001', name: 'Juan Dela Cruz', email: 'juan.delacruz@baliuag.sti.edu.ph', course: 'BS Information Technology', contact: '+63 912 345 6789', fine: 0, status: 'active', notes: [] },
-    { id: 'u2', studentNo: '2023-0002', name: 'Maria Santos', email: 'maria.santos@baliuag.sti.edu.ph', course: 'BS Information Technology', contact: '+63 917 555 0123', fine: 50, status: 'active', notes: [] },
-    { id: 'u3', studentNo: '2023-0003', name: 'Mark Reyes', email: 'mark.reyes@baliuag.sti.edu.ph', course: 'BS Computer Science', contact: '+63 918 222 7788', fine: 150, status: 'active', notes: [
-        { date: 'Dec 15, 2026', text: 'Warned about overdue book — Thinking, Fast and Slow. Fine applied.' }
-    ] },
-    { id: 'u4', studentNo: '2023-0004', name: 'Ana Garcia', email: 'ana.garcia@baliuag.sti.edu.ph', course: 'BS Information Technology', contact: '+63 919 333 4455', fine: 0, status: 'active', notes: [] },
-    { id: 'u5', studentNo: '2023-0005', name: 'Paulo Ramirez', email: 'paulo.ramirez@baliuag.sti.edu.ph', course: 'BS Business Administration', contact: '+63 920 444 1122', fine: 20, status: 'suspended', notes: [
-        { date: 'Dec 13, 2026', text: 'Account suspended — repeated overdue books. Notified via email.' }
-    ] },
-    { id: 'u6', studentNo: '2023-0006', name: 'Kristine Lopez', email: 'kristine.lopez@baliuag.sti.edu.ph', course: 'BS Information Technology', contact: '+63 921 555 6677', fine: 0, status: 'active', notes: [] }
+    { id: 'u1', studentNo: '02000150009', name: 'Student 1', email: 'student1@baliuag.sti.edu.ph', course: 'BS Information Technology', contact: '', fine: 0, status: 'active', notes: [] },
+    { id: 'u2', studentNo: '02000167175', name: 'Student 2', email: 'student2@baliuag.sti.edu.ph', course: 'BS Computer Science', contact: '', fine: 0, status: 'active', notes: [] },
+    { id: 'u3', studentNo: '02000362363', name: 'Student 3', email: 'student3@baliuag.sti.edu.ph', course: 'BS Information Technology', contact: '', fine: 0, status: 'active', notes: [] },
+    { id: 'u4', studentNo: '02000426926', name: 'Student 4', email: 'student4@baliuag.sti.edu.ph', course: 'BS Business Administration', contact: '', fine: 0, status: 'active', notes: [] },
+    { id: 'u5', studentNo: '02000772309', name: 'Student 5', email: 'student5@baliuag.sti.edu.ph', course: 'BS Information Technology', contact: '', fine: 0, status: 'active', notes: [] }
 ];
 
-/* helper */
-function b(id, studentId, isbn, borrowedOn, dueDate, status, extra) {
-    return Object.assign({
-        id: 'b' + id, studentId, isbn, borrowedOn, dueDate,
-        renewCount: 0, status: status || 'active', returnedOn: null, overdueLogged: false
-    }, extra || {});
-}
-
-const BORROWINGS = [
-    // --- Juan (demo student) ---
-    b(1, 'u1', '978-0988262508', '2026-11-20T08:00:00.000Z', '2026-12-08T00:00:00.000Z', 'active', { overdueLogged: true }),
-    b(2, 'u1', '978-0135957059', '2026-12-05T09:30:00.000Z', '2026-12-30T00:00:00.000Z', 'active'),
-    b(3, 'u1', '978-1591848422', '2026-11-28T10:15:00.000Z', '2026-12-26T00:00:00.000Z', 'pending_return'),
-    b(4, 'u1', '978-0132350884', '2026-12-10T11:00:00.000Z', '2026-12-28T00:00:00.000Z', 'active', { renewCount: 1 }),
-    b(5, 'u1', '978-0062316097', '2026-11-10T08:00:00.000Z', '2026-11-30T00:00:00.000Z', 'returned', { returnedOn: '2026-11-28T02:00:00.000Z' }),
-    b(6, 'u1', '978-0735211292', '2026-11-05T08:00:00.000Z', '2026-11-25T00:00:00.000Z', 'returned', { returnedOn: '2026-11-24T01:30:00.000Z' }),
-
-    // --- Maria ---
-    b(7, 'u2', '978-0988262508', '2026-12-13T08:00:00.000Z', '2026-12-27T00:00:00.000Z', 'active'),
-    b(8, 'u2', '978-0062273208', '2026-12-08T08:00:00.000Z', '2026-12-22T00:00:00.000Z', 'active'),
-    b(9, 'u2', '978-0374533557', '2026-12-10T08:00:00.000Z', '2026-12-24T00:00:00.000Z', 'active'),
-    b(10, 'u2', '978-0465050659', '2026-11-01T08:00:00.000Z', '2026-11-21T00:00:00.000Z', 'returned', { returnedOn: '2026-11-20T03:00:00.000Z' }),
-
-    // --- Mark ---
-    b(11, 'u3', '978-0135957059', '2026-12-14T08:00:00.000Z', '2026-12-28T00:00:00.000Z', 'active'),
-    b(12, 'u3', '978-1591848422', '2026-12-13T08:00:00.000Z', '2026-12-27T00:00:00.000Z', 'active'),
-    b(13, 'u3', '978-0374533557', '2026-12-01T08:00:00.000Z', '2026-12-15T00:00:00.000Z', 'active'),
-    b(14, 'u3', '978-0761169253', '2026-10-20T08:00:00.000Z', '2026-11-10T00:00:00.000Z', 'returned', { returnedOn: '2026-11-09T05:00:00.000Z' }),
-
-    // --- Ana ---
-    b(15, 'u4', '978-1591848422', '2026-12-16T08:00:00.000Z', '2026-12-30T00:00:00.000Z', 'active'),
-    b(16, 'u4', '978-0374533557', '2026-12-17T08:00:00.000Z', '2026-12-31T00:00:00.000Z', 'active'),
-    b(17, 'u4', '978-0316017923', '2026-12-18T08:00:00.000Z', '2027-01-01T00:00:00.000Z', 'active'),
-    b(18, 'u4', '978-0804139298', '2026-10-05T08:00:00.000Z', '2026-10-25T00:00:00.000Z', 'returned', { returnedOn: '2026-10-24T02:00:00.000Z' }),
-
-    // --- Paulo ---
-    b(19, 'u5', '978-0988262508', '2026-11-28T08:00:00.000Z', '2026-12-12T00:00:00.000Z', 'active'),
-    b(20, 'u5', '978-0062273208', '2026-11-20T08:00:00.000Z', '2026-12-04T00:00:00.000Z', 'active'),
-    b(21, 'u5', '978-0316017923', '2026-12-19T08:00:00.000Z', '2027-01-02T00:00:00.000Z', 'active'),
-    b(22, 'u5', '978-0393317558', '2026-09-10T08:00:00.000Z', '2026-10-01T00:00:00.000Z', 'returned', { returnedOn: '2026-10-04T02:00:00.000Z' }), // late -> fine
-
-    // --- Kristine ---
-    b(23, 'u6', '978-0135957059', '2026-12-15T08:00:00.000Z', '2026-12-29T00:00:00.000Z', 'active'),
-    b(24, 'u6', '978-0062273208', '2026-12-19T08:00:00.000Z', '2027-01-03T00:00:00.000Z', 'active'),
-    b(25, 'u6', '978-0316017923', '2026-12-12T08:00:00.000Z', '2026-12-26T00:00:00.000Z', 'active'),
-    b(26, 'u6', '978-0399590504', '2026-10-15T08:00:00.000Z', '2026-11-05T00:00:00.000Z', 'returned', { returnedOn: '2026-11-04T01:00:00.000Z' })
-];
-
-const RESERVATIONS = [
-    { id: 'r1', studentId: 'u1', isbn: '978-0374533557', status: 'requested', reservedOn: '2026-12-16T02:00:00.000Z' },
-    { id: 'r2', studentId: 'u6', isbn: '978-0135957059', status: 'requested', reservedOn: '2026-12-17T05:30:00.000Z' },
-    { id: 'r3', studentId: 'u2', isbn: '978-0804139298', status: 'requested', reservedOn: '2026-12-19T07:45:00.000Z' },
-    { id: 'r4', studentId: 'u4', isbn: '978-0198739838', status: 'ready', reservedOn: '2026-12-18T03:15:00.000Z' }
-];
-
-const LOGS = [
-    { id: 'l1', ts: '2026-12-19T07:45:00.000Z', studentId: 'u2', studentName: 'Maria Santos', action: 'reserved', isbn: '978-0804139298', bookTitle: 'Zero to One: Notes on Startups, or How to Build the Future', note: 'Waitlist request submitted' },
-    { id: 'l2', ts: '2026-12-19T08:00:00.000Z', studentId: 'u6', studentName: 'Kristine Lopez', action: 'borrowed', isbn: '978-0062273208', bookTitle: 'The Hard Thing About Hard Things', note: 'Due Jan 03, 2027' },
-    { id: 'l3', ts: '2026-12-18T03:15:00.000Z', studentId: 'u4', studentName: 'Ana Garcia', action: 'reserved', isbn: '978-0198739838', bookTitle: 'Superintelligence: Paths, Dangers, Strategies', note: 'Ready for pickup at the front desk' },
-    { id: 'l4', ts: '2026-12-18T08:00:00.000Z', studentId: 'u4', studentName: 'Ana Garcia', action: 'borrowed', isbn: '978-0316017923', bookTitle: 'Outliers: The Story of Success', note: 'Due Jan 01, 2027' },
-    { id: 'l5', ts: '2026-12-17T05:30:00.000Z', studentId: 'u6', studentName: 'Kristine Lopez', action: 'reserved', isbn: '978-0135957059', bookTitle: 'The Pragmatic Programmer (20th Anniversary)', note: 'Waitlist request submitted' },
-    { id: 'l6', ts: '2026-12-16T02:00:00.000Z', studentId: 'u1', studentName: 'Juan Dela Cruz', action: 'reserved', isbn: '978-0374533557', bookTitle: 'Thinking, Fast and Slow', note: 'Waitlist request submitted' },
-    { id: 'l7', ts: '2026-12-18T01:00:00.000Z', studentId: null, studentName: 'Library Admin', action: 'announcement', bookTitle: '—', note: 'Posted announcement: "Finals week library hours..."' },
-    { id: 'l8', ts: '2026-12-15T08:00:00.000Z', studentId: 'u3', studentName: 'Mark Reyes', action: 'borrowed', isbn: '978-0135957059', bookTitle: 'The Pragmatic Programmer (20th Anniversary)', note: 'Due Dec 28, 2026' },
-    { id: 'l9', ts: '2026-12-14T08:00:00.000Z', studentId: 'u2', studentName: 'Maria Santos', action: 'borrowed', isbn: '978-0988262508', bookTitle: 'The Phoenix Project', note: 'Due Dec 27, 2026' },
-    { id: 'l10', ts: '2026-12-13T08:00:00.000Z', studentId: 'u1', studentName: 'Juan Dela Cruz', action: 'overdue', isbn: '978-0988262508', bookTitle: 'The Phoenix Project', note: '5 days overdue at time of flag' },
-    { id: 'l11', ts: '2026-12-12T08:00:00.000Z', studentId: 'u6', studentName: 'Kristine Lopez', action: 'borrowed', isbn: '978-0316017923', bookTitle: 'Outliers: The Story of Success', note: 'Due Dec 26, 2026' },
-    { id: 'l12', ts: '2026-12-10T11:00:00.000Z', studentId: 'u1', studentName: 'Juan Dela Cruz', action: 'renewed', isbn: '978-0132350884', bookTitle: 'Clean Code', note: 'Renewed (x1) — new due date Dec 28, 2026' },
-    { id: 'l13', ts: '2026-12-08T08:00:00.000Z', studentId: 'u2', studentName: 'Maria Santos', action: 'borrowed', isbn: '978-0062273208', bookTitle: 'The Hard Thing About Hard Things', note: 'Due Dec 22, 2026' },
-    { id: 'l14', ts: '2026-12-05T09:30:00.000Z', studentId: 'u1', studentName: 'Juan Dela Cruz', action: 'borrowed', isbn: '978-0135957059', bookTitle: 'The Pragmatic Programmer (20th Anniversary)', note: 'Due Dec 30, 2026' },
-    { id: 'l15', ts: '2026-10-04T02:00:00.000Z', studentId: 'u5', studentName: 'Paulo Ramirez', action: 'returned', isbn: '978-0393317558', bookTitle: 'Guns, Germs, and Steel', note: 'Returned 3 days late — fine applied' },
-    { id: 'l16', ts: '2026-11-28T10:15:00.000Z', studentId: 'u1', studentName: 'Juan Dela Cruz', action: 'borrowed', isbn: '978-1591848422', bookTitle: 'The Personal MBA', note: 'Due Dec 26, 2026' },
-    { id: 'l17', ts: '2026-11-28T02:00:00.000Z', studentId: 'u1', studentName: 'Juan Dela Cruz', action: 'returned', isbn: '978-0062316097', bookTitle: 'Sapiens: A Brief History of Humankind', note: 'Returned on time' },
-    { id: 'l18', ts: '2026-11-24T01:30:00.000Z', studentId: 'u1', studentName: 'Juan Dela Cruz', action: 'returned', isbn: '978-0735211292', bookTitle: 'Atomic Habits', note: 'Returned on time' },
-    { id: 'l19', ts: '2026-11-20T08:00:00.000Z', studentId: 'u1', studentName: 'Juan Dela Cruz', action: 'borrowed', isbn: '978-0988262508', bookTitle: 'The Phoenix Project', note: 'Due Dec 08, 2026' },
-    { id: 'l20', ts: '2026-11-15T04:00:00.000Z', studentId: null, studentName: 'Library Admin', action: 'catalog', bookTitle: '—', note: 'Added 12 new titles to the catalog' }
-];
+/* Usage data starts empty: the demo accounts begin from scratch.
+   The five students above are the only accounts, all active, all fines zero. */
 
 const ANNOUNCEMENTS = [
     { id: 1, date: 'Dec 18, 2026', message: 'Finals week library hours: open until 9:00 PM, Monday to Friday. Study rooms available on a first-come, first-served basis.', createdAt: '2026-12-18T01:00:00.000Z' },
@@ -253,12 +392,12 @@ const ANNOUNCEMENTS = [
 
 function buildSeed() {
     return {
-        meta: { seq: 100, seededAt: new Date().toISOString() },
+        meta: { seq: 5, seededAt: new Date().toISOString() },
         books: BOOKS.map(x => Object.assign({}, x)),
         users: STUDENTS.map(x => Object.assign({}, x, { notes: (x.notes || []).slice() })),
-        borrowings: BORROWINGS.map(x => Object.assign({}, x)),
-        reservations: RESERVATIONS.map(x => Object.assign({}, x)),
-        logs: LOGS.map(x => Object.assign({}, x)),
+        borrowings: [],
+        reservations: [],
+        logs: [],
         announcements: ANNOUNCEMENTS.map(x => Object.assign({}, x))
     };
 }
