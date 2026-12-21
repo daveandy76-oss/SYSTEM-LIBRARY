@@ -8,7 +8,15 @@ const GENRE_CATEGORY = {
     'Technology': 'tech',
     'Business': 'busin',
     'Arts & Design': 'arts',
-    'General Education': 'general'
+    'General Education': 'general',
+    'Law': 'law',
+    'Literature': 'lit',
+    'Filipino': 'fil',
+    'Psychology & Philosophy': 'psy',
+    'Education': 'edu',
+    'Tourism': 'busin',
+    'Mathematics': 'general',
+    'Logic': 'general'
 };
 
 module.exports = async function handler(req, res) {

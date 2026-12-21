@@ -38,7 +38,8 @@ module.exports = async function handler(req, res) {
             // Demo mode: the first sign-in for an email creates the account.
             user = {
                 id: store.nextId(db, 'u'),
-                studentNo: '2026-' + String(db.meta.seq).padStart(4, '0'),
+                // Student number format: 02000 + 6 random digits
+                studentNo: '02000' + String(Math.floor(Math.random() * 1000000)).padStart(6, '0'),
                 name: String(body.name || '').trim() || prettyNameFromEmail(email.split('@')[0]),
                 email,
                 course: 'BS Information Technology',

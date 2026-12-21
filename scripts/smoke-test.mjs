@@ -15,7 +15,7 @@ async function login(role) {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(role === 'student'
-            ? { role: 'student', email: 'juan.delacruz', password: 'x' }
+            ? { role: 'student', email: 'student1', password: 'x' }
             : { role: 'admin', email: 'library.admin', password: 'admin123' })
     });
     if (!res.ok) throw new Error(`login failed: ${res.status}`);
@@ -82,6 +82,24 @@ async function loadPage({ path, cookie, expect }) {
 const STUDENT_COOKIE = await login('student');
 const ADMIN_COOKIE = await login('admin');
 
+/* Fresh seed starts with zero usage, but several page checks assert on
+   real rendered data — so give the demo student one active loan first.
+   Idempotent: skips when an active loan already exists. */
+{
+    const dash = await (await fetch(`${BASE}/api/student/dashboard`, {
+        headers: { cookie: STUDENT_COOKIE }
+    })).json();
+    const hasActive = (dash.borrowings || []).some(b => b.status === 'active');
+    if (!hasActive) {
+        const r = await fetch(`${BASE}/api/student/borrow`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', cookie: STUDENT_COOKIE },
+            body: JSON.stringify({ isbn: '978-0132350884' })
+        });
+        if (!r.ok) throw new Error(`setup borrow failed: ${r.status} ${await r.text()}`);
+    }
+}
+
 const has = (sel) => (w) => w.document.querySelector(sel) !== null;
 const textIs = (id, fn) => (w) => {
     const el = w.document.getElementById(id);
@@ -95,7 +113,7 @@ const PAGES = [
     {
         path: '/student/index.html',
         cookie: STUDENT_COOKIE,
-        expect: (w) => textIs('welcomeName', (t) => t === 'Juan')(w) &&
+        expect: (w) => textIs('welcomeName', (t) => t === 'Student')(w) &&
             w.document.querySelectorAll('#borrowedContainer .book-card').length > 0 &&
             w.document.querySelectorAll('#announcementsContainer .announcement-item').length > 0
     },

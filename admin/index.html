@@ -861,8 +861,6 @@
                     <span>Library Admin</span>
                 </div>
                 <div class="profile-dropdown" id="profileDropdown">
-                    <a href="#" class="dropdown-item" onclick="navigateToSection('announcementSection'); return false;">📢 Announcements</a>
-                    <div class="dropdown-divider"></div>
                     <a href="#" class="dropdown-item logout" data-logout>🚪 Log out</a>
                 </div>
             </div>
@@ -979,6 +977,11 @@
                             <button class="btn-action-secondary" onclick="openIssueBookModal()">
                                 <span>Issue Book</span>
                                 <span class="action-icon-box">☑</span>
+                            </button>
+
+                            <button class="btn-action-secondary" onclick="navigateToSection('catalogSection'); setTimeout(function () { var i = document.getElementById('catalogSearchInput'); if (i) { i.focus(); } }, 150);">
+                                <span>Edit Book Copies</span>
+                                <span class="action-icon-box">📚</span>
                             </button>
                         </div>
                     </div>
@@ -1118,6 +1121,14 @@
                         <option value="Business">Business</option>
                         <option value="Arts & Design">Arts & Design</option>
                         <option value="General Education">General Education</option>
+                        <option value="Law">Law</option>
+                        <option value="Literature">Literature</option>
+                        <option value="Filipino">Filipino</option>
+                        <option value="Psychology & Philosophy">Psychology & Philosophy</option>
+                        <option value="Education">Education</option>
+                        <option value="Tourism">Tourism</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Logic">Logic</option>
                     </select>
                     <select id="catalogStatusFilter" class="filter-select-inline">
                         <option value="all">All Statuses</option>
@@ -1561,7 +1572,7 @@
                 <p class="modal-subtext">Add a new title to the library catalog.</p>
                 <div class="modal-field"><label>Title</label><input type="text" id="newBookTitle" placeholder="e.g. The Pragmatic Programmer"></div>
                 <div class="modal-field"><label>Author</label><input type="text" id="newBookAuthor" placeholder="e.g. Andrew Hunt"></div>
-                <div class="modal-field"><label>Genre</label><select id="newBookGenre"><option value="Technology">Technology</option><option value="Business">Business</option><option value="Arts & Design">Arts & Design</option><option value="General Education">General Education</option></select></div>
+                <div class="modal-field"><label>Genre</label><select id="newBookGenre"><option value="Technology">Technology</option><option value="Business">Business</option><option value="Arts & Design">Arts & Design</option><option value="General Education">General Education</option><option value="Law">Law</option><option value="Literature">Literature</option><option value="Filipino">Filipino</option><option value="Psychology & Philosophy">Psychology & Philosophy</option><option value="Education">Education</option><option value="Tourism">Tourism</option><option value="Mathematics">Mathematics</option><option value="Logic">Logic</option></select></div>
                 <div class="modal-field"><label>Year Published</label><input type="number" id="newBookYear" min="1000" max="2100" placeholder="e.g. 2023"></div>
                 <div class="modal-field"><label>Pages</label><input type="number" id="newBookPages" min="1" placeholder="e.g. 320"></div>
                 <div class="modal-field"><label>Language</label><input type="text" id="newBookLanguage" value="English" placeholder="e.g. English"></div>
@@ -1607,7 +1618,7 @@
             const book = bookCatalog.find(b => b.isbn === isbn);
             if (!book) return;
 
-            const genres = ['Technology', 'Business', 'Arts & Design', 'General Education'];
+            const genres = ['Technology', 'Business', 'Arts & Design', 'General Education', 'Law', 'Literature', 'Filipino', 'Psychology & Philosophy', 'Education', 'Tourism', 'Mathematics', 'Logic'];
             const genreOptions = genres.map(g => `<option value="${g}" ${book.genre === g ? 'selected' : ''}>${g}</option>`).join('');
 
             openModal(`

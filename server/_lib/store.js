@@ -27,7 +27,10 @@ const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
 const USE_KV = Boolean(REDIS_URL && REDIS_TOKEN);
 
-const KV_DB_KEY = 'sti-library:db:v1';
+// v2 = fresh demo state (no loans, no logs, five demo students).
+// Bumping the key makes the next deploy reseed from scratch without
+// touching anything in Upstash by hand.
+const KV_DB_KEY = 'sti-library:db:v2';
 const FILE_PATH = path.join(process.cwd(), 'data', 'db.json');
 
 /* ---------------- KV (cloud) ---------------- */
