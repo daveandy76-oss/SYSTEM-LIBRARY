@@ -531,9 +531,6 @@
                             <span class="details-status-badge ${meta.badgeClass}">${meta.badgeText}</span>
                         </div>
                         ${actionButton}
-                        <div class="copies-line ${counterClass(book.available, book.total)}">
-                            📚 ${book.available} of ${book.total} copies available
-                        </div>
                     </div>
                     <div class="details-info">
                         <h1>${API.esc(book.title)}</h1>
@@ -546,7 +543,6 @@
                             <tr><td class="label">Published Year</td><td class="value">${book.year || '—'}</td></tr>
                             <tr><td class="label">Pages</td><td class="value">${book.pages || '—'}</td></tr>
                             <tr><td class="label">Language</td><td class="value">${API.esc(book.language || 'English')}</td></tr>
-                            <tr><td class="label">Copies</td><td class="value">${book.total} total · ${book.available} available</td></tr>
                         </table>
 
                         <div class="description-block">
