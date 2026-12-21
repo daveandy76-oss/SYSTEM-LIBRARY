@@ -30,7 +30,7 @@ const USE_KV = Boolean(REDIS_URL && REDIS_TOKEN);
 // v2 = fresh demo state (no loans, no logs, five demo students).
 // Bumping the key makes the next deploy reseed from scratch without
 // touching anything in Upstash by hand.
-const KV_DB_KEY = 'sti-library:db:v2';
+const KV_DB_KEY = 'sti-library:db:v3';
 const FILE_PATH = path.join(process.cwd(), 'data', 'db.json');
 
 /* ---------------- KV (cloud) ---------------- */
