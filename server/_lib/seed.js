@@ -159,42 +159,42 @@ const BOOKS = [
         isbn: '978-1-06022533-6', title: 'Anak ng Lupa',
         author: 'Domingo G. Landicho', category: 'fil', genre: 'Filipino',
         year: 1995, publisher: '-', pages: null, language: 'Filipino',
-        image: '/assets/covers/AnakNgLupa.jpg', total: 4,
+        image: '/assets/covers/AnakNgLupa.jpg', total: 1,
         description: 'A work by acclaimed Filipino poet Domingo G. Landicho that reflects on land, roots, and the deep ties between people and their homeland.'
     },
     {
         isbn: '978-0-86117644-1', title: 'Kaizen: The Japanese Method for Transforming Habits One Small Step at a Time',
         author: 'Sarah Harvey', category: 'busin', genre: 'Business',
         year: null, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/Kaizen.jpg', total: 4,
+        image: '/assets/covers/Kaizen.jpg', total: 1,
         description: 'A practical guide to kaizen, the Japanese practice of continuous improvement, showing how tiny consistent steps build lasting habits at work and at home.'
     },
     {
         isbn: '978-5-68821479-6', title: 'Entrepreneurial Mind',
         author: 'Ferdinand C. Paurom, Frederick U. Ybanez', category: 'busin', genre: 'Business',
         year: 2021, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/EntrepreneurialMind.jpg', total: 4,
+        image: '/assets/covers/EntrepreneurialMind.jpg', total: 1,
         description: 'A textbook on the entrepreneurial mindset covering opportunity recognition, business planning, and the attitudes that turn ideas into viable ventures.'
     },
     {
         isbn: '978-6-37174395-1', title: 'Rizal Without the Overcoat',
         author: 'Ambeth R. Ocampo', category: 'general', genre: 'General Education',
         year: 2008, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/RizalWithoutTheOvercoat.jpg', total: 4,
+        image: '/assets/covers/RizalWithoutTheOvercoat.jpg', total: 1,
         description: "Ambeth Ocampo's acclaimed essay collection strips away the myths around Jose Rizal to present the national hero as a relatable, flesh-and-blood person."
     },
     {
         isbn: '978-5-71881462-0', title: 'Principles and Ethics of Tour Guiding',
         author: 'Zenaida Lansangan-Cruz, Ph.D.', category: 'busin', genre: 'Tourism',
         year: 2008, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/PrinciplesAndEthicsOfTourGuiding.jpg', total: 4,
+        image: '/assets/covers/PrinciplesAndEthicsOfTourGuiding.jpg', total: 1,
         description: 'A guide for aspiring tour coaches on professional principles, ethics, and best practices in leading cultural and ecological tours in the Philippines.'
     },
     {
         isbn: '978-8-13136527-4', title: 'GEMS: Readings in Philippine Literature',
         author: 'Rodolfo C. Perez', category: 'lit', genre: 'Literature',
         year: 2015, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/GEMSReadingsInPhilippineLiterature.jpg', total: 4,
+        image: '/assets/covers/GEMSReadingsInPhilippineLiterature.jpg', total: 1,
         description: 'An anthology of Philippine literary works in English - stories, poems, and essays - selected to showcase the richness of Filipino writing.'
     },
     {
@@ -202,35 +202,35 @@ const BOOKS = [
         author: 'Victoria F. Ho, Bernadette B. Enriquez, Ana Liza G. Taberdo, Corazon S. Bernardo, Eloisa S. San Diego, Natividad Ludwig I. Ople',
         category: 'psy', genre: 'Psychology & Philosophy',
         year: 2013, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/GeneralPsychology.jpg', total: 4,
+        image: '/assets/covers/GeneralPsychology.jpg', total: 1,
         description: 'A college-level introduction to psychology covering the brain, learning, memory, personality, and abnormal behavior, written for Filipino students.'
     },
     {
         isbn: '978-3-18297530-4', title: 'The Handbook for Media Handling',
         author: 'John Clare', category: 'busin', genre: 'Business',
         year: null, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/HandbookForMediaHandling.jpg', total: 4,
+        image: '/assets/covers/HandbookForMediaHandling.jpg', total: 1,
         description: 'A practical manual for managing press and public relations, from preparing messages and handling interviews to communicating confidently under scrutiny.'
     },
     {
         isbn: '978-3-01988372-7', title: 'Handbook on Obligations and Contracts for Commerce Students',
         author: 'Jose N. Nolledo, updated by Mercedita S. Nolledo', category: 'law', genre: 'Law',
         year: 2004, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/HandbookOnObligationsAndContracts.jpg', total: 4,
+        image: '/assets/covers/HandbookOnObligationsAndContracts.jpg', total: 1,
         description: 'A commerce-focused primer on the Philippine law of obligations and contracts, explaining obligations, contracts, and remedies in plain language.'
     },
     {
         isbn: '978-5-93208738-1', title: 'Logic for Filipinos',
         author: 'Prisciliano T. Bauzon', category: 'general', genre: 'Logic',
         year: null, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/LogicForFilipinos.jpg', total: 4,
+        image: '/assets/covers/LogicForFilipinos.jpg', total: 1,
         description: 'An introduction to logic tailored for Filipino students, covering argument analysis, fallacies, and clear reasoning with locally relatable examples.'
     },
     {
         isbn: '978-6-19151761-9', title: 'Study and Thinking Skills',
         author: 'Evelyn L. Sebastian, Ma. Perpetua Arcilla-Serapio', category: 'edu', genre: 'Education',
         year: 2014, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/StudyAndThinkingSkills.jpg', total: 4,
+        image: '/assets/covers/StudyAndThinkingSkills.jpg', total: 1,
         description: 'A workbook-style guide that builds effective study habits, reading comprehension, and critical thinking skills for college success.'
     },
     {
@@ -238,7 +238,7 @@ const BOOKS = [
         author: 'Prof. Angelita Ong Camilar-Serrano, Prof. Arthur Sta. Maria Alvarez, Prof. Bernard Masangkay',
         category: 'busin', genre: 'Business',
         year: null, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/BusinessFeasibilityStudy.jpg', total: 4,
+        image: '/assets/covers/BusinessFeasibilityStudy.jpg', total: 1,
         description: 'A hands-on guide to writing business feasibility studies, walking students through market analysis, technical planning, and financial appraisal.'
     },
     {
@@ -246,21 +246,21 @@ const BOOKS = [
         author: 'Mario H. Maranan, Janica Bea B. Ayad, David Maricar D. Maranan, Antonieta G. Zoleta',
         category: 'edu', genre: 'Education',
         year: 2023, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/PracticalResearch1.jpg', total: 4,
+        image: '/assets/covers/PracticalResearch1.jpg', total: 1,
         description: 'A senior-high-school research text that teaches qualitative research from choosing a topic to writing chapters, with activities and examples.'
     },
     {
         isbn: '978-1-08856758-6', title: 'Business Writing',
         author: 'J. Harold Janis, Edward J. Kilduff, Howard R. Dressner', category: 'busin', genre: 'Business',
         year: null, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/BusinessWriting.jpg', total: 4,
+        image: '/assets/covers/BusinessWriting.jpg', total: 1,
         description: 'A classic reference on business correspondence: form and style, application letters, reports, and a review of grammar, usage, and punctuation.'
     },
     {
         isbn: '978-2-17373912-3', title: 'Kahayag ng Diyos Tungkol sa Impiyerno',
         author: 'Mary K. Baxter', category: 'fil', genre: 'Filipino',
         year: null, publisher: '-', pages: null, language: 'Filipino',
-        image: '/assets/covers/KahayagNgDiyosTungkolSaImpiyerno.jpg', total: 4,
+        image: '/assets/covers/KahayagNgDiyosTungkolSaImpiyerno.jpg', total: 1,
         description: 'Isang salin ng aklat ni Mary K. Baxter tungkol sa pangitain tungkol sa impiyerno, isinulat bilang babala at anyaya ng pananalig. Subtitle: Kulang na ang panahon!'
     },
     {
@@ -268,56 +268,56 @@ const BOOKS = [
         author: 'Jovid Maricar D. Maranan, Mario H. Maranan, Cristina O. Nazareno-Caluza, Gina Marie Cabuhal',
         category: 'busin', genre: 'Business',
         year: 2021, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/RiskManagement.jpg', total: 4,
+        image: '/assets/covers/RiskManagement.jpg', total: 1,
         description: 'A revised-edition textbook on identifying and managing risks in safety, security, and sanitation, practical for hospitality and business students.'
     },
     {
         isbn: '978-6-04221211-3', title: 'World Literature',
         author: 'Rustico M. Agcaoili Jr., Rizelyn M. Marantan', category: 'lit', genre: 'Literature',
         year: null, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/WorldLiterature.jpg', total: 4,
+        image: '/assets/covers/WorldLiterature.jpg', total: 1,
         description: 'A survey of world literary masterpieces from ancient to modern times, with readings and analyses by Filipino scholars.'
     },
     {
         isbn: '978-2-76589593-0', title: 'Applied Auditing',
         author: 'Ma. Elenta Balatbat Cabrera', category: 'busin', genre: 'Business',
         year: 2014, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/AppliedAuditing.jpg', total: 4,
+        image: '/assets/covers/AppliedAuditing.jpg', total: 1,
         description: 'An auditing textbook based on PSQC, PSAEs, PSAs, and PAS, with illustrative audit problems for accountancy students.'
     },
     {
         isbn: '978-5-19978334-7', title: 'Reading into Writing 1',
         author: 'Concepcion D. Dadufalza', category: 'lit', genre: 'Literature',
         year: 1992, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/ReadingIntoWriting1.jpg', total: 4,
+        image: '/assets/covers/ReadingIntoWriting1.jpg', total: 1,
         description: 'A handbook-workbook for college freshman English that links reading comprehension with clear, confident writing.'
     },
     {
         isbn: '978-5-45488928-9', title: 'Understanding Literary Arts & Appreciating Literatures of the World',
         author: 'Suzette F. Valdez, Debbie F. Dianco', category: 'lit', genre: 'Literature',
         year: null, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/UnderstandingLiteraryArts.jpg', total: 4,
+        image: '/assets/covers/UnderstandingLiteraryArts.jpg', total: 1,
         description: 'An anthology-based text for appreciating literary arts and world literatures, guiding students through close reading and interpretation.'
     },
     {
         isbn: '978-9-58979288-9', title: 'Buying and Selling Real Estate in the Philippines, R.A. No. 9646 and Real Estate Practice',
         author: 'Ramon L. Miraflores, Jr.', category: 'law', genre: 'Law',
         year: 2011, publisher: 'REX Book Store', pages: null, language: 'English',
-        image: '/assets/covers/BuyingAndSellingRealEstate.jpg', total: 4,
+        image: '/assets/covers/BuyingAndSellingRealEstate.jpg', total: 1,
         description: "A practitioner's guide to Philippine real estate law under R.A. 9646: licensing, contracts, and the practice of buying and selling property."
     },
     {
         isbn: '978-4-69263024-0', title: 'College Algebra',
         author: 'Rex T. Moda', category: 'general', genre: 'Mathematics',
         year: null, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/CollegeAlgebra.jpg', total: 4,
+        image: '/assets/covers/CollegeAlgebra.jpg', total: 1,
         description: 'A college algebra text covering equations, functions, graphs, and problem-solving techniques for students refreshing their math foundations.'
     },
     {
         isbn: '978-3-95978622-5', title: 'Introduction to Philosophy Through the Philosophy of Man',
         author: 'Montemayor', category: 'psy', genre: 'Psychology & Philosophy',
         year: 1995, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/IntroductionToPhilosophy.jpg', total: 4,
+        image: '/assets/covers/IntroductionToPhilosophy.jpg', total: 1,
         description: 'A revised-edition introduction to philosophy that explores fundamental questions about human nature, knowledge, and values.'
     },
     {
@@ -325,7 +325,7 @@ const BOOKS = [
         author: 'Felisa Principe Mercene, Zenaida Sunga de Leon, William Gonzales Cabaysa',
         category: 'fil', genre: 'Filipino',
         year: null, publisher: '-', pages: null, language: 'Filipino',
-        image: '/assets/covers/SiningNgPakikipagtalastasan.jpg', total: 4,
+        image: '/assets/covers/SiningNgPakikipagtalastasan.jpg', total: 1,
         description: 'Binagong edisyon ng aklat tungkol sa sining ng pakikipagtalastasan sa kolehiyo: retorika, pananalita, at epektibong komunikasyon.'
     },
     {
@@ -333,42 +333,42 @@ const BOOKS = [
         author: 'Marmelo V. Abante, Marissa G. Chua, Jake R. Pomperada, Kevin M. San Jose',
         category: 'tech', genre: 'Technology',
         year: 2015, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/PHPWithMySQL.jpg', total: 4,
+        image: '/assets/covers/PHPWithMySQL.jpg', total: 1,
         description: 'A hands-on textbook for building dynamic websites with PHP and MySQL, from basic syntax to database-driven applications.'
     },
     {
         isbn: '978-2-54902767-0', title: 'Physical Education 2 for College',
         author: 'Doris D. Tulio', category: 'edu', genre: 'Education',
         year: null, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/PhysicalEducation2.jpg', total: 4,
+        image: '/assets/covers/PhysicalEducation2.jpg', total: 1,
         description: 'A college PE2 text covering individual and team sports, fitness routines, and the principles of lifelong physical activity.'
     },
     {
         isbn: '978-6-93765922-1', title: 'The Law on Obligations and Contracts',
         author: 'Hector S. De Leon', category: 'law', genre: 'Law',
         year: 2003, publisher: 'REX Book Store', pages: null, language: 'English',
-        image: '/assets/covers/LawOnObligationsAndContracts.jpg', total: 4,
+        image: '/assets/covers/LawOnObligationsAndContracts.jpg', total: 1,
         description: 'A classic Philippine law treatise on obligations and contracts, widely used by law and commerce students for its clear explanations.'
     },
     {
         isbn: '978-9-99059113-2', title: 'The Cartoons That Came to Life',
         author: 'Tom Ellenden, illustrated by Phil Corbett', category: 'lit', genre: 'Literature',
         year: null, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/CartoonsThatCameToLife.png', total: 4,
+        image: '/assets/covers/CartoonsThatCameToLife.png', total: 1,
         description: 'A playful childrens story about cartoon characters Arley and Tapper who leap off the page into real adventures.'
     },
     {
         isbn: '978-7-87960592-5', title: 'The Iron Giant',
         author: 'Ted Hughes', category: 'lit', genre: 'Literature',
         year: null, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/TheIronGiant.png', total: 4,
+        image: '/assets/covers/TheIronGiant.png', total: 1,
         description: "Ted Hughes's beloved children's classic about a giant metal robot and the boy who befriends him - a story of courage, friendship, and sacrifice."
     },
     {
         isbn: '978-6-97724274-2', title: 'How We Read: A Graphic Guide to Literacy',
         author: '-', category: 'edu', genre: 'Education',
         year: null, publisher: '-', pages: null, language: 'English',
-        image: '/assets/covers/HowWeRead.png', total: 4,
+        image: '/assets/covers/HowWeRead.png', total: 1,
         description: 'A graphic guide that explores how reading and literacy work - the science, history, and social impact of the written word - in an accessible comic format.'
     }
 ];
