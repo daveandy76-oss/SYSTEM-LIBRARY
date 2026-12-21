@@ -1,6 +1,6 @@
 /* =========================================================
    Interaction test — drives real UI actions in jsdom:
-     1. Student clicks "Borrow Now" in the catalog
+     1. Student clicks "Reserve Now"; admin confirms reserve → borrowed
      2. Admin posts a new announcement via the modal
      3. Student sees that announcement in the bell + sidebar
    Run:  node scripts/interaction-test.mjs  (dev server must be up)
@@ -76,32 +76,57 @@ function check(label, ok, extra) {
 const studentCookie = await login('student');
 const adminCookie = await login('admin');
 
-/* ---------- 1. Student borrows from the catalog ---------- */
+/* ---------- 1. Student clicks Reserve Now; admin confirms reserve → borrowed ---------- */
 {
     const { window, errors } = await newPage('/student/catalog.html', studentCookie);
     const rendered = await waitFor(() => window.document.querySelectorAll('.book-card-item').length >= 8);
     check('catalog renders books', rendered);
 
-    // find a "Borrow Now" button
-    const btn = [...window.document.querySelectorAll('button[data-action="borrow"]')][0];
-    check('catalog has a Borrow Now button', !!btn);
+    // find a "Reserve Now" button (available books only)
+    const btn = [...window.document.querySelectorAll('button[data-action="reserve"]')]
+        .find(b => /Reserve Now/.test(b.textContent));
+    check('catalog has a Reserve Now button', !!btn);
 
     if (btn) {
         const isbn = btn.dataset.isbn;
         const title = btn.dataset.title;
         btn.click();
-        const updated = await waitFor(() => {
+        const queued = await waitFor(() => {
             const card = [...window.document.querySelectorAll('.book-card-item')]
                 .find(c => c.querySelector('.btn-view-details')?.dataset.isbn === isbn);
-            return card && /Borrowed by You/.test(card.textContent);
+            return card && /In Queue/.test(card.textContent);
         }, 8000);
-        check(`"${title.slice(0, 30)}…" flips to Borrowed by You after click`, updated);
+        check(`"${title.slice(0, 30)}…" flips to In Queue (reserved) after click`, queued);
 
-        // verify via API that the loan exists
+        // the reservation now waits in the admin panel
+        let tx = await (await fetch(`${BASE}/api/admin/transactions`, { headers: { cookie: adminCookie } })).json();
+        let row = tx.transactions.find(t => t.isbn === isbn && t.status === 'pending_reserve');
+        check('reservation appears in admin awaiting confirmation', !!row);
+
+        // admin step 1: confirm the reservation
+        if (row) {
+            await fetch(`${BASE}/api/admin/transactions/${row.id}`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json', cookie: adminCookie },
+                body: JSON.stringify({ action: 'confirm-reserve' })
+            });
+            tx = await (await fetch(`${BASE}/api/admin/transactions`, { headers: { cookie: adminCookie } })).json();
+            row = tx.transactions.find(t => t.isbn === isbn && t.status === 'pending_pickup');
+            check('admin Confirm Reserve flips it to Ready for Pickup', !!row);
+        }
+
+        // admin step 2: confirm borrowed → creates the loan
+        if (row) {
+            await fetch(`${BASE}/api/admin/transactions/${row.id}`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json', cookie: adminCookie },
+                body: JSON.stringify({ action: 'confirm-pickup' })
+            });
+        }
         const dash = await (await fetch(`${BASE}/api/student/dashboard`, {
             headers: { cookie: studentCookie }
         })).json();
-        check('dashboard lists the new loan', dash.borrowings.some(b => b.isbn === isbn));
+        check('admin Confirm Borrowed creates the loan', dash.borrowings.some(b => b.isbn === isbn && b.status === 'active'));
 
         // return it again so the demo data stays clean
         const loan = dash.borrowings.find(b => b.isbn === isbn);

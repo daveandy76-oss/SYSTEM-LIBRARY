@@ -1386,7 +1386,7 @@
                         <button class="btn-table-action-outline" onclick="txnAction('${t.id}','cancel')">🗑️</button>`;
                 } else if (t.status === 'pending_pickup') {
                     actionsHtml = `
-                        <button class="btn-table-action" onclick="txnAction('${t.id}','confirm-pickup')">✅ Confirm Pickup</button>
+                        <button class="btn-table-action" onclick="txnAction('${t.id}','confirm-pickup')">✅ Confirm Borrowed</button>
                         <button class="btn-table-action-outline" onclick="txnAction('${t.id}','cancel')">🗑️</button>`;
                 } else if (t.status === 'active' || t.status === 'renewed') {
                     actionsHtml = `
@@ -1423,7 +1423,7 @@
         async function txnAction(id, action) {
             const labels = {
                 'confirm-reserve': 'Confirm this reservation? The student will see it as Ready for Pickup.',
-                'confirm-pickup': 'Confirm pickup? This creates a 14-day loan for the student.',
+                'confirm-pickup': 'Confirm this as borrowed? This creates a 14-day loan for the student.',
                 'confirm-return': 'Confirm this return? The copy goes back to the shelf (fines apply automatically if overdue).',
                 'renew': 'Renew this loan for 14 more days?',
                 'remind': 'Send an overdue reminder to this student?',

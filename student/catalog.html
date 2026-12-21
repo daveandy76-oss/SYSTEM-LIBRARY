@@ -724,13 +724,13 @@
         function buildActionButton(book, status) {
             switch (status) {
                 case 'avail':
-                    return `<button class="btn-reserve-now" data-action="borrow" data-isbn="${API.esc(book.isbn)}" data-title="${API.esc(book.title)}">Borrow Now</button>`;
+                    return `<button class="btn-reserve-now" data-action="reserve" data-isbn="${API.esc(book.isbn)}" data-title="${API.esc(book.title)}">Reserve Now</button>`;
                 case 'you-borrowed':
                     return `<button class="btn-reserve-disabled" disabled>Currently Borrowed</button>`;
                 case 'pending-return':
                     return `<button class="btn-reserve-disabled" disabled>Return Pending</button>`;
                 case 'ready-pickup':
-                    return `<button class="btn-reserve-now" data-action="pickup" data-id="${API.esc(book.myReservationId || '')}" data-title="${API.esc(book.title)}">Confirm Pickup</button>`;
+                    return `<button class="btn-reserve-disabled" disabled>Ready for Pickup</button>`;
                 case 'in-queue':
                     return `<button class="btn-reserve-disabled" disabled>In Queue</button>`;
                 default:
@@ -930,9 +930,9 @@
             e.target.disabled = true;
 
             try {
-                if (action === 'borrow') {
-                    await API.post('/api/student/borrow', { isbn, action: 'borrow', days: 14 });
-                    alert(`"${title}" has been borrowed for 14 days!\nDue date is shown under My Books & Reservations.`);
+                if (action === 'reserve') {
+                    await API.post('/api/student/borrow', { isbn, action: 'reserve' });
+                    alert(`Reservation placed for "${title}"!\nThe librarian will confirm it — track it under My Books & Reservations.`);
                 }
 
                 if (action === 'waitlist') {
@@ -942,18 +942,6 @@
                     alert(`You've joined the waitlist for "${title}".\nThe librarian will confirm your reservation — check My Books & Reservations for updates.`);
                 }
 
-                if (action === 'pickup') {
-                    const input = prompt(`Your reserved copy of "${title}" is ready! How many days would you like to borrow it for? (Max: 14 days)`);
-                    if (input === null) { e.target.disabled = false; return; }
-                    const days = parseInt(input, 10);
-                    if (isNaN(days) || days < 1 || days > 14) {
-                        alert('Invalid input. Please enter a number between 1 and 14 days.');
-                        e.target.disabled = false;
-                        return;
-                    }
-                    await API.post(`/api/student/reservations/${id}`, { action: 'pickup', days });
-                    alert(`"${title}" has been added to your Current Borrowings.`);
-                }
 
                 await loadBooks();
                 applyFilters();
